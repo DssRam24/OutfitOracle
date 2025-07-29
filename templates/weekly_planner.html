@@ -1,0 +1,307 @@
+{% extends "base.html" %}
+
+{% block title %}Weekly Planner - SmartFit Planner{% endblock %}
+
+{% block content %}
+<div class="page-header text-center mb-5">
+    <h1 class="display-5 fw-bold">
+        <i class="fas fa-calendar-week text-success me-3"></i>
+        Your Weekly Confidence Plan
+    </h1>
+    <p class="lead text-muted">7 days of charismatic outfits designed to build your presence</p>
+    
+    <div class="week-info mb-3">
+        <span class="badge bg-primary fs-6">
+            Week of {{ week_start.strftime('%B %d, %Y') }}
+        </span>
+    </div>
+    
+    <a href="{{ url_for('regenerate_weekly_plan') }}" class="btn btn-outline-warning">
+        <i class="fas fa-refresh me-1"></i>Regenerate Plan
+    </a>
+</div>
+
+<!-- Weekly Overview -->
+<div class="row mb-5">
+    {% for day_data in week_data %}
+    <div class="col-lg-6 col-xl-4 mb-4">
+        <div class="day-card {{ 'today' if day_data.date == today else '' }}">
+            <!-- Day Header -->
+            <div class="day-header">
+                <div class="day-info">
+                    <h4 class="day-name">{{ day_data.day }}</h4>
+                    <p class="day-date">{{ day_data.date.strftime('%B %d') }}</p>
+                </div>
+                
+                <!-- Weather Info -->
+                {% if day_data.weather %}
+                <div class="weather-info">
+                    <div class="weather-icon">
+                        <i class="fas fa-{{ 'sun' if day_data.weather.condition == 'clear' else 'cloud' if day_data.weather.condition == 'clouds' else 'cloud-rain' if day_data.weather.condition == 'rain' else 'snowflake' if day_data.weather.condition == 'snow' else 'cloud-sun' }}"></i>
+                    </div>
+                    <div class="weather-temp">
+                        {{ day_data.weather.temp_high }}°C
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Outfit Info -->
+            {% if day_data.outfit %}
+            <div class="outfit-info">
+                <div class="outfit-header">
+                    <h5 class="outfit-name">{{ day_data.outfit.name }}</h5>
+                    <div class="charisma-badge-small">
+                        <span class="score">{{ day_data.outfit.charisma_score }}</span>
+                        <small>Charisma</small>
+                    </div>
+                </div>
+                
+                <div class="confidence-level-indicator">
+                    <span class="confidence-level confidence-{{ day_data.outfit.confidence_level.lower() }}">
+                        <i class="fas fa-bolt me-1"></i>{{ day_data.outfit.confidence_level }} Confidence
+                    </span>
+                </div>
+                
+                <!-- Outfit Items -->
+                <div class="outfit-items-mini">
+                    {% if day_data.outfit.shirt %}
+                    <div class="outfit-item-mini">
+                        <i class="fas fa-tshirt text-primary"></i>
+                        <span>{{ day_data.outfit.shirt.name }}</span>
+                        <small class="color-indicator" style="background-color: {{ day_data.outfit.shirt.color }}"></small>
+                    </div>
+                    {% endif %}
+                    
+                    {% if day_data.outfit.pants %}
+                    <div class="outfit-item-mini">
+                        <i class="fas fa-user-tie text-success"></i>
+                        <span>{{ day_data.outfit.pants.name }}</span>
+                        <small class="color-indicator" style="background-color: {{ day_data.outfit.pants.color }}"></small>
+                    </div>
+                    {% endif %}
+                    
+                    {% if day_data.outfit.shoes %}
+                    <div class="outfit-item-mini">
+                        <i class="fas fa-shoe-prints text-info"></i>
+                        <span>{{ day_data.outfit.shoes.name }}</span>
+                        <small class="color-indicator" style="background-color: {{ day_data.outfit.shoes.color }}"></small>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Quick Actions -->
+                <div class="outfit-actions">
+                    <a href="{{ url_for('outfit_detail', outfit_id=day_data.outfit.id) }}" 
+                       class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-eye me-1"></i>Details
+                    </a>
+                    <button class="btn btn-sm btn-outline-success" onclick="markAsWorn({{ day_data.outfit.id }})">
+                        <i class="fas fa-check me-1"></i>Worn
+                    </button>
+                </div>
+            </div>
+            {% else %}
+            <div class="no-outfit">
+                <i class="fas fa-exclamation-triangle text-warning fa-2x mb-3"></i>
+                <p class="text-muted">No outfit planned</p>
+                <a href="{{ url_for('generate_outfit') }}" class="btn btn-sm btn-warning">
+                    <i class="fas fa-magic me-1"></i>Generate
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Weekly Statistics -->
+<div class="row mb-5">
+    <div class="col-12">
+        <div class="weekly-stats bg-light rounded p-4">
+            <h3 class="text-center mb-4">
+                <i class="fas fa-chart-line text-primary me-2"></i>
+                Weekly Confidence Overview
+            </h3>
+            
+            <div class="row">
+                <div class="col-md-3 text-center">
+                    <div class="stat-item">
+                        <div class="stat-value text-warning">
+                            {% set total_charisma = week_data|selectattr('outfit')|map(attribute='outfit.charisma_score')|sum %}
+                            {% set outfit_count = week_data|selectattr('outfit')|list|length %}
+                            {{ "%.1f"|format(total_charisma / outfit_count if outfit_count > 0 else 0) }}
+                        </div>
+                        <div class="stat-label">Average Charisma</div>
+                    </div>
+                </div>
+                
+                <div class="col-md-3 text-center">
+                    <div class="stat-item">
+                        <div class="stat-value text-success">
+                            {{ week_data|selectattr('outfit')|selectattr('outfit.confidence_level', 'equalto', 'High')|list|length + 
+                               week_data|selectattr('outfit')|selectattr('outfit.confidence_level', 'equalto', 'Elite')|list|length }}
+                        </div>
+                        <div class="stat-label">High Confidence Days</div>
+                    </div>
+                </div>
+                
+                <div class="col-md-3 text-center">
+                    <div class="stat-item">
+                        <div class="stat-value text-info">
+                            {% set business_days = week_data|selectattr('outfit')|selectattr('outfit.occasion', 'equalto', 'work')|list|length %}
+                            {{ business_days }}
+                        </div>
+                        <div class="stat-label">Business Ready Days</div>
+                    </div>
+                </div>
+                
+                <div class="col-md-3 text-center">
+                    <div class="stat-item">
+                        <div class="stat-value text-primary">
+                            {{ outfit_count }}
+                        </div>
+                        <div class="stat-label">Total Outfits Planned</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Confidence Tips for the Week -->
+<div class="row">
+    <div class="col-12">
+        <div class="weekly-tips">
+            <h3 class="section-title mb-4">
+                <i class="fas fa-lightbulb text-warning me-2"></i>
+                This Week's Confidence Boosters
+            </h3>
+            
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="tip-card-weekly">
+                        <div class="tip-icon">
+                            <i class="fas fa-star text-warning"></i>
+                        </div>
+                        <h5>Monday Power Move</h5>
+                        <p>Start strong with your highest charisma outfit to set the tone for confidence all week.</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="tip-card-weekly">
+                        <div class="tip-icon">
+                            <i class="fas fa-palette text-primary"></i>
+                        </div>
+                        <h5>Color Psychology</h5>
+                        <p>Notice how different colors affect your mood and energy. Track which colors get the best responses.</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="tip-card-weekly">
+                        <div class="tip-icon">
+                            <i class="fas fa-crown text-success"></i>
+                        </div>
+                        <h5>Friday Excellence</h5>
+                        <p>End the work week on a high note with a sharp, confidence-building outfit combination.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Weather Adaptability Notice -->
+{% if week_data[0].weather %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="alert alert-info d-flex align-items-center">
+            <i class="fas fa-cloud-sun fa-2x me-3"></i>
+            <div>
+                <h6 class="alert-heading mb-1">Weather-Adaptive Planning</h6>
+                <p class="mb-0">Your outfits are automatically adjusted based on the weather forecast. Check back daily for any updates.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+function markAsWorn(outfitId) {
+    // This would typically send an AJAX request to mark the outfit as worn
+    // For now, we'll just show a confirmation
+    if (confirm('Mark this outfit as worn today?')) {
+        // Show success message
+        const button = event.target.closest('button');
+        button.innerHTML = '<i class="fas fa-check me-1"></i>Worn!';
+        button.classList.remove('btn-outline-success');
+        button.classList.add('btn-success');
+        button.disabled = true;
+        
+        // Here you would typically send data to the server
+        // to track outfit usage and improve recommendations
+    }
+}
+
+// Add day highlighting for today
+document.addEventListener('DOMContentLoaded', function() {
+    const today = new Date().toISOString().split('T')[0];
+    const dayCards = document.querySelectorAll('.day-card');
+    
+    dayCards.forEach(card => {
+        const dayDate = card.querySelector('.day-date');
+        if (dayDate) {
+            // This is a simplified check - you'd want to properly compare dates
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'scale(1.02)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'scale(1)';
+            });
+        }
+    });
+});
+
+// Animate confidence levels
+document.querySelectorAll('.confidence-level').forEach(level => {
+    level.addEventListener('mouseenter', function() {
+        this.style.transform = 'scale(1.1)';
+    });
+    
+    level.addEventListener('mouseleave', function() {
+        this.style.transform = 'scale(1)';
+    });
+});
+
+// Weekly stats animation
+const observerOptions = {
+    threshold: 0.5,
+    rootMargin: '0px 0px -50px 0px'
+};
+
+const statsObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            const statValues = entry.target.querySelectorAll('.stat-value');
+            statValues.forEach((stat, index) => {
+                setTimeout(() => {
+                    stat.style.transform = 'scale(1.1)';
+                    setTimeout(() => {
+                        stat.style.transform = 'scale(1)';
+                    }, 200);
+                }, index * 100);
+            });
+        }
+    });
+}, observerOptions);
+
+document.querySelectorAll('.weekly-stats').forEach(stats => {
+    statsObserver.observe(stats);
+});
+</script>
+{% endblock %}

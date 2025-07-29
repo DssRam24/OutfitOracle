@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - SmartFit Planner{% endblock %}
+
+{% block content %}
+<div class="hero-section text-center py-5">
+    <div class="container">
+        <h1 class="display-4 fw-bold text-dark mb-3">
+            <i class="fas fa-crown text-warning me-3"></i>
+            Command Your Presence
+        </h1>
+        <p class="lead text-muted mb-4">
+            Elevate your style with charisma-focused outfit generation and confidence psychology
+        </p>
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="confidence-meter mb-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fw-semibold">Wardrobe Charisma Score</span>
+                        <span class="badge bg-warning text-dark fs-6">{{ avg_charisma }}/10</span>
+                    </div>
+                    <div class="progress mt-2" style="height: 12px;">
+                        <div class="progress-bar bg-warning" style="width: {{ (avg_charisma/10)*100 }}%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Stats -->
+<div class="row mb-5">
+    <div class="col-md-3 col-6 mb-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-primary">
+                <i class="fas fa-tshirt"></i>
+            </div>
+            <div class="stat-content">
+                <h3 class="stat-number">{{ shirts }}</h3>
+                <p class="stat-label">Shirts</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6 mb-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-success">
+                <i class="fas fa-user-tie"></i>
+            </div>
+            <div class="stat-content">
+                <h3 class="stat-number">{{ pants }}</h3>
+                <p class="stat-label">Pants</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6 mb-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-info">
+                <i class="fas fa-shoe-prints"></i>
+            </div>
+            <div class="stat-content">
+                <h3 class="stat-number">{{ shoes }}</h3>
+                <p class="stat-label">Shoes</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6 mb-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-warning">
+                <i class="fas fa-gem"></i>
+            </div>
+            <div class="stat-content">
+                <h3 class="stat-number">{{ accessories }}</h3>
+                <p class="stat-label">Accessories</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-5">
+    <div class="col-12">
+        <h2 class="section-title mb-4">
+            <i class="fas fa-bolt text-warning me-2"></i>
+            Confidence Boosters
+        </h2>
+    </div>
+    
+    <div class="col-md-4 mb-3">
+        <div class="action-card">
+            <div class="action-icon bg-gradient-danger">
+                <i class="fas fa-magic"></i>
+            </div>
+            <h5 class="action-title">Generate Charismatic Outfit</h5>
+            <p class="action-description">Create an outfit optimized for maximum charisma and confidence</p>
+            <a href="{{ url_for('generate_outfit') }}" class="btn btn-danger btn-sm">
+                <i class="fas fa-wand-magic me-1"></i>Generate Now
+            </a>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-3">
+        <div class="action-card">
+            <div class="action-icon bg-gradient-primary">
+                <i class="fas fa-calendar-week"></i>
+            </div>
+            <h5 class="action-title">Weekly Confidence Plan</h5>
+            <p class="action-description">Get 7 days of power outfits designed to build your presence</p>
+            <a href="{{ url_for('weekly_planner') }}" class="btn btn-primary btn-sm">
+                <i class="fas fa-calendar me-1"></i>View Plan
+            </a>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-3">
+        <div class="action-card">
+            <div class="action-icon bg-gradient-success">
+                <i class="fas fa-plus-circle"></i>
+            </div>
+            <h5 class="action-title">Expand Your Arsenal</h5>
+            <p class="action-description">Add new pieces with color psychology assessment</p>
+            <a href="{{ url_for('add_item') }}" class="btn btn-success btn-sm">
+                <i class="fas fa-plus me-1"></i>Add Item
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Top Charisma Outfits -->
+{% if top_outfits %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="section-title mb-4">
+            <i class="fas fa-trophy text-warning me-2"></i>
+            Your Most Charismatic Outfits
+        </h2>
+    </div>
+    
+    {% for outfit in top_outfits %}
+    <div class="col-md-4 mb-4">
+        <div class="outfit-card">
+            <div class="outfit-header">
+                <h5 class="outfit-name">{{ outfit.name }}</h5>
+                <div class="charisma-badge">
+                    <span class="charisma-score">{{ outfit.charisma_score }}</span>
+                    <small>Charisma</small>
+                </div>
+            </div>
+            
+            <div class="outfit-items">
+                <div class="outfit-item">
+                    <i class="fas fa-tshirt text-primary me-2"></i>
+                    <span>{{ outfit.shirt.name if outfit.shirt else 'No shirt' }}</span>
+                </div>
+                <div class="outfit-item">
+                    <i class="fas fa-user-tie text-success me-2"></i>
+                    <span>{{ outfit.pants.name if outfit.pants else 'No pants' }}</span>
+                </div>
+                {% if outfit.shoes %}
+                <div class="outfit-item">
+                    <i class="fas fa-shoe-prints text-info me-2"></i>
+                    <span>{{ outfit.shoes.name }}</span>
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="outfit-footer">
+                <span class="confidence-level confidence-{{ outfit.confidence_level.lower() }}">
+                    <i class="fas fa-bolt me-1"></i>{{ outfit.confidence_level }} Confidence
+                </span>
+                <a href="{{ url_for('outfit_detail', outfit_id=outfit.id) }}" class="btn btn-outline-dark btn-sm">
+                    <i class="fas fa-eye me-1"></i>Details
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Confidence Tips -->
+<div class="row mt-5">
+    <div class="col-12">
+        <div class="confidence-tips-section">
+            <h3 class="text-center mb-4">
+                <i class="fas fa-lightbulb text-warning me-2"></i>
+                Daily Confidence Boost
+            </h3>
+            <div class="row">
+                <div class="col-md-4 text-center">
+                    <div class="tip-card">
+                        <i class="fas fa-user-tie fa-3x text-primary mb-3"></i>
+                        <h5>Perfect Fit</h5>
+                        <p>Well-fitted clothes instantly add 30% to your confidence score</p>
+                    </div>
+                </div>
+                <div class="col-md-4 text-center">
+                    <div class="tip-card">
+                        <i class="fas fa-palette fa-3x text-danger mb-3"></i>
+                        <h5>Color Psychology</h5>
+                        <p>Strategic color choices can influence how others perceive your authority</p>
+                    </div>
+                </div>
+                <div class="col-md-4 text-center">
+                    <div class="tip-card">
+                        <i class="fas fa-crown fa-3x text-warning mb-3"></i>
+                        <h5>Confident Posture</h5>
+                        <p>Stand tall - your outfit is only as powerful as your presence</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

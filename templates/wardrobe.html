@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+
+{% block title %}Wardrobe - SmartFit Planner{% endblock %}
+
+{% block content %}
+<div class="page-header text-center mb-5">
+    <h1 class="display-5 fw-bold">
+        <i class="fas fa-closet text-primary me-3"></i>
+        Your Charisma Wardrobe
+    </h1>
+    <p class="lead text-muted">Manage your confidence-building arsenal</p>
+</div>
+
+<!-- Filters -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="filter-section bg-light rounded p-4">
+            <form method="GET" class="row g-3">
+                <div class="col-md-3">
+                    <label for="type" class="form-label fw-semibold">Type</label>
+                    <select class="form-select" id="type" name="type" onchange="this.form.submit()">
+                        <option value="all" {{ 'selected' if current_type == 'all' }}>All Types</option>
+                        {% for type in types %}
+                        <option value="{{ type }}" {{ 'selected' if current_type == type }}>
+                            {{ type.title() }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="col-md-3">
+                    <label for="season" class="form-label fw-semibold">Season</label>
+                    <select class="form-select" id="season" name="season" onchange="this.form.submit()">
+                        <option value="all" {{ 'selected' if current_season == 'all' }}>All Seasons</option>
+                        {% for season in seasons %}
+                        <option value="{{ season }}" {{ 'selected' if current_season == season }}>
+                            {{ season.title() }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="col-md-3">
+                    <label for="formality" class="form-label fw-semibold">Formality</label>
+                    <select class="form-select" id="formality" name="formality" onchange="this.form.submit()">
+                        <option value="all" {{ 'selected' if current_formality == 'all' }}>All Levels</option>
+                        {% for formality in formalities %}
+                        <option value="{{ formality }}" {{ 'selected' if current_formality == formality }}>
+                            {{ formality.title() }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="col-md-3 d-flex align-items-end">
+                    <a href="{{ url_for('wardrobe') }}" class="btn btn-outline-secondary me-2">
+                        <i class="fas fa-undo me-1"></i>Clear
+                    </a>
+                    <a href="{{ url_for('add_item') }}" class="btn btn-warning">
+                        <i class="fas fa-plus me-1"></i>Add Item
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Items Grid -->
+{% if items %}
+<div class="row">
+    {% for item in items %}
+    <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+        <div class="wardrobe-item-card">
+            <!-- Image Section -->
+            <div class="item-image-container">
+                {% if item.image_path %}
+                <img src="{{ url_for('static', filename=item.image_path) }}" 
+                     alt="{{ item.name }}" class="item-image">
+                {% else %}
+                <div class="item-placeholder">
+                    <i class="fas fa-{{ 'tshirt' if item.type == 'shirt' else 'user-tie' if item.type == 'pants' else 'shoe-prints' if item.type == 'shoes' else 'gem' }} fa-3x text-muted"></i>
+                </div>
+                {% endif %}
+                
+                <!-- Confidence Badge -->
+                <div class="confidence-badge">
+                    <span class="confidence-score">{{ item.confidence_boost }}</span>
+                    <small>Confidence</small>
+                </div>
+            </div>
+            
+            <!-- Item Details -->
+            <div class="item-details">
+                <h5 class="item-name">{{ item.name }}</h5>
+                
+                <div class="item-meta">
+                    <span class="badge bg-primary">{{ item.type.title() }}</span>
+                    <span class="badge bg-secondary">{{ item.color.title() }}</span>
+                    <span class="badge bg-info">{{ item.formality.title() }}</span>
+                </div>
+                
+                {% if item.brand %}
+                <p class="item-brand">
+                    <i class="fas fa-tag me-1"></i>{{ item.brand }}
+                </p>
+                {% endif %}
+                
+                <!-- Charisma Metrics -->
+                <div class="charisma-metrics">
+                    <div class="metric">
+                        <span class="metric-label">Fit Quality</span>
+                        <div class="metric-bar">
+                            <div class="metric-fill" style="width: {{ (item.fit_rating/10)*100 }}%"></div>
+                        </div>
+                        <span class="metric-value">{{ item.fit_rating }}/10</span>
+                    </div>
+                    
+                    <div class="metric">
+                        <span class="metric-label">Color Psychology</span>
+                        <div class="metric-bar">
+                            <div class="metric-fill bg-warning" style="width: {{ (item.color_psychology_score/10)*100 }}%"></div>
+                        </div>
+                        <span class="metric-value">{{ item.color_psychology_score }}/10</span>
+                    </div>
+                </div>
+                
+                <!-- Accessory Type -->
+                {% if item.type == 'accessory' and item.accessory_type %}
+                <div class="accessory-type">
+                    <i class="fas fa-info-circle text-muted me-1"></i>
+                    <small class="text-muted">{{ item.accessory_type.title() }}</small>
+                </div>
+                {% endif %}
+                
+                <!-- Season & Date -->
+                <div class="item-footer">
+                    <small class="text-muted">
+                        <i class="fas fa-calendar me-1"></i>{{ item.season.title() }}
+                        <span class="ms-2">
+                            <i class="fas fa-clock me-1"></i>{{ item.created_at.strftime('%m/%d/%Y') }}
+                        </span>
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination would go here if needed -->
+
+{% else %}
+<!-- Empty State -->
+<div class="empty-state text-center py-5">
+    <div class="empty-icon mb-4">
+        <i class="fas fa-tshirt fa-5x text-muted"></i>
+    </div>
+    <h3 class="text-muted">No items found</h3>
+    <p class="text-muted mb-4">
+        {% if current_type != 'all' or current_season != 'all' or current_formality != 'all' %}
+        Try adjusting your filters or add new items to your wardrobe.
+        {% else %}
+        Start building your charismatic wardrobe by adding your first item.
+        {% endif %}
+    </p>
+    <a href="{{ url_for('add_item') }}" class="btn btn-warning btn-lg">
+        <i class="fas fa-plus-circle me-2"></i>Add Your First Item
+    </a>
+</div>
+{% endif %}
+
+<!-- Quick Actions -->
+<div class="row mt-5">
+    <div class="col-12">
+        <div class="quick-actions-section bg-dark text-white rounded p-4">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h4 class="mb-2">
+                        <i class="fas fa-bolt text-warning me-2"></i>
+                        Ready to Create Something Powerful?
+                    </h4>
+                    <p class="mb-0">Generate a charismatic outfit combination using your wardrobe items.</p>
+                </div>
+                <div class="col-md-4 text-md-end">
+                    <a href="{{ url_for('generate_outfit') }}" class="btn btn-warning btn-lg">
+                        <i class="fas fa-magic me-2"></i>Generate Outfit
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Wardrobe Statistics -->
+{% if items %}
+<div class="row mt-5">
+    <div class="col-12">
+        <div class="stats-section">
+            <h3 class="section-title mb-4">
+                <i class="fas fa-chart-bar text-success me-2"></i>
+                Wardrobe Analytics
+            </h3>
+            
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="stat-box">
+                        <h5>Average Confidence Score</h5>
+                        <div class="stat-number text-warning">
+                            {{ "%.1f"|format(items|map(attribute='confidence_boost')|list|sum / items|length) }}
+                        </div>
+                        <small class="text-muted">out of 10</small>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="stat-box">
+                        <h5>Total Items</h5>
+                        <div class="stat-number text-primary">{{ items|length }}</div>
+                        <small class="text-muted">in your arsenal</small>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="stat-box">
+                        <h5>Most Confident Color</h5>
+                        <div class="stat-number text-success">
+                            {% set color_scores = {} %}
+                            {% for item in items %}
+                                {% if color_scores.update({item.color: color_scores.get(item.color, []) + [item.confidence_boost]}) %}{% endif %}
+                            {% endfor %}
+                            {% set best_color = color_scores.keys()|list|first if color_scores else 'None' %}
+                            {% for color, scores in color_scores.items() %}
+                                {% if (scores|sum / scores|length) > (color_scores[best_color]|sum / color_scores[best_color]|length) %}
+                                    {% set best_color = color %}
+                                {% endif %}
+                            {% endfor %}
+                            {{ best_color.title() }}
+                        </div>
+                        <small class="text-muted">highest average score</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Add smooth animations to metric bars
+document.addEventListener('DOMContentLoaded', function() {
+    const metricFills = document.querySelectorAll('.metric-fill');
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.transform = 'scaleX(1)';
+            }
+        });
+    });
+    
+    metricFills.forEach(fill => {
+        fill.style.transform = 'scaleX(0)';
+        fill.style.transformOrigin = 'left';
+        fill.style.transition = 'transform 1s ease-out';
+        observer.observe(fill);
+    });
+});
+
+// Add hover effects for item cards
+document.querySelectorAll('.wardrobe-item-card').forEach(card => {
+    card.addEventListener('mouseenter', function() {
+        this.style.transform = 'translateY(-5px)';
+    });
+    
+    card.addEventListener('mouseleave', function() {
+        this.style.transform = 'translateY(0)';
+    });
+});
+</script>
+{% endblock %}

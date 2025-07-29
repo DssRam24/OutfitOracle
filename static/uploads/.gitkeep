@@ -1,0 +1,2 @@
+# This file ensures the uploads directory is tracked by git
+# and exists for file uploads when the application runs

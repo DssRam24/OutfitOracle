@@ -1,0 +1,1408 @@
+/* SmartFit Planner - Charisma & Confidence Styling */
+
+/* Import Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+
+/* CSS Variables for Charisma Color Psychology */
+:root {
+    /* Confidence Colors */
+    --charisma-gold: #FFD700;
+    --charisma-red: #DC2626;
+    --charisma-black: #1F2937;
+    --charisma-white: #FFFFFF;
+    --charisma-navy: #1E3A8A;
+    --charisma-silver: #6B7280;
+    
+    /* Confidence Levels */
+    --confidence-low: #EF4444;
+    --confidence-medium: #F59E0B;
+    --confidence-high: #10B981;
+    --confidence-elite: #8B5CF6;
+    
+    /* Gradients */
+    --gradient-confidence: linear-gradient(135deg, var(--charisma-gold), var(--charisma-red));
+    --gradient-power: linear-gradient(135deg, var(--charisma-black), var(--charisma-navy));
+    --gradient-success: linear-gradient(135deg, #10B981, #059669);
+    --gradient-danger: linear-gradient(135deg, #EF4444, #DC2626);
+    --gradient-primary: linear-gradient(135deg, #3B82F6, #1D4ED8);
+    --gradient-warning: linear-gradient(135deg, #F59E0B, #D97706);
+    
+    /* Typography */
+    --font-primary: 'Inter', sans-serif;
+    --font-display: 'Playfair Display', serif;
+    
+    /* Spacing */
+    --section-padding: 4rem 0;
+    --card-padding: 2rem;
+    --border-radius: 12px;
+    --border-radius-lg: 20px;
+    
+    /* Shadows */
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.1);
+    --shadow-md: 0 5px 15px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.15);
+    --shadow-charisma: 0 15px 35px rgba(255, 215, 0, 0.3);
+}
+
+/* Base Styles */
+body {
+    font-family: var(--font-primary);
+    line-height: 1.6;
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    min-height: 100vh;
+}
+
+.main-content {
+    padding-top: 100px;
+    padding-bottom: 60px;
+}
+
+/* Navigation */
+.charisma-nav {
+    background: var(--gradient-power) !important;
+    box-shadow: var(--shadow-md);
+    backdrop-filter: blur(10px);
+}
+
+.navbar-brand {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.navbar-nav .nav-link {
+    font-weight: 500;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.navbar-nav .nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 0;
+    height: 2px;
+    background: var(--charisma-gold);
+    transition: all 0.3s ease;
+    transform: translateX(-50%);
+}
+
+.navbar-nav .nav-link:hover::after {
+    width: 80%;
+}
+
+/* Hero Section */
+.hero-section {
+    background: var(--gradient-confidence);
+    color: white;
+    border-radius: 0 0 50px 50px;
+    margin: -40px -15px 60px -15px;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+    opacity: 0.3;
+}
+
+.hero-section .container {
+    position: relative;
+    z-index: 1;
+}
+
+/* Confidence Meter */
+.confidence-meter {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: var(--border-radius);
+    padding: 1.5rem;
+    backdrop-filter: blur(10px);
+}
+
+.progress {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    background: var(--charisma-white);
+    transition: width 1.5s ease-out;
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+}
+
+/* Stat Cards */
+.stat-card {
+    background: white;
+    border-radius: var(--border-radius);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-md);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--gradient-confidence);
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lg);
+}
+
+.stat-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+    color: white;
+    font-size: 1.5rem;
+}
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--charisma-black);
+    margin: 0;
+    font-family: var(--font-display);
+}
+
+.stat-label {
+    color: var(--charisma-silver);
+    font-weight: 500;
+    margin: 0;
+    text-transform: uppercase;
+    font-size: 0.875rem;
+    letter-spacing: 0.5px;
+}
+
+/* Section Titles */
+.section-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--charisma-black);
+    margin-bottom: 2rem;
+    position: relative;
+    display: inline-block;
+}
+
+.section-title::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 0;
+    width: 60px;
+    height: 3px;
+    background: var(--gradient-confidence);
+    border-radius: 2px;
+}
+
+/* Action Cards */
+.action-card {
+    background: white;
+    border-radius: var(--border-radius);
+    padding: 2rem;
+    box-shadow: var(--shadow-md);
+    transition: all 0.3s ease;
+    text-align: center;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+}
+
+.action-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255, 215, 0, 0.1) 0%, transparent 70%);
+    transform: scale(0);
+    transition: transform 0.5s ease;
+}
+
+.action-card:hover::before {
+    transform: scale(1);
+}
+
+.action-card:hover {
+    transform: translateY(-10px);
+    box-shadow: var(--shadow-charisma);
+}
+
+.action-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+    color: white;
+    font-size: 2rem;
+    position: relative;
+    z-index: 1;
+}
+
+.bg-gradient-danger { background: var(--gradient-danger); }
+.bg-gradient-primary { background: var(--gradient-primary); }
+.bg-gradient-success { background: var(--gradient-success); }
+.bg-gradient-warning { background: var(--gradient-warning); }
+
+.action-title {
+    font-weight: 600;
+    color: var(--charisma-black);
+    margin-bottom: 1rem;
+    position: relative;
+    z-index: 1;
+}
+
+.action-description {
+    color: var(--charisma-silver);
+    margin-bottom: 1.5rem;
+    position: relative;
+    z-index: 1;
+}
+
+/* Outfit Cards */
+.outfit-card {
+    background: white;
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.outfit-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lg);
+}
+
+.outfit-header {
+    padding: 1.5rem 1.5rem 0;
+    display: flex;
+    justify-content: between;
+    align-items: flex-start;
+}
+
+.outfit-name {
+    font-weight: 600;
+    color: var(--charisma-black);
+    margin: 0;
+    flex: 1;
+}
+
+.charisma-badge {
+    background: var(--gradient-confidence);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    text-align: center;
+    min-width: 70px;
+    box-shadow: var(--shadow-sm);
+}
+
+.charisma-score {
+    font-size: 1.25rem;
+    font-weight: 700;
+    display: block;
+    line-height: 1;
+}
+
+.charisma-badge small {
+    font-size: 0.75rem;
+    opacity: 0.9;
+}
+
+.outfit-items {
+    padding: 1rem 1.5rem;
+}
+
+.outfit-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.outfit-item:last-child {
+    margin-bottom: 0;
+}
+
+.outfit-footer {
+    padding: 1rem 1.5rem;
+    background: #f8fafc;
+    display: flex;
+    justify-content: between;
+    align-items: center;
+}
+
+/* Confidence Levels */
+.confidence-level {
+    padding: 0.25rem 0.75rem;
+    border-radius: 15px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: inline-flex;
+    align-items: center;
+}
+
+.confidence-low { background: rgba(239, 68, 68, 0.1); color: var(--confidence-low); }
+.confidence-medium { background: rgba(245, 158, 11, 0.1); color: var(--confidence-medium); }
+.confidence-high { background: rgba(16, 185, 129, 0.1); color: var(--confidence-high); }
+.confidence-elite { background: rgba(139, 92, 246, 0.1); color: var(--confidence-elite); }
+
+/* Confidence Tips */
+.confidence-tips-section {
+    background: white;
+    border-radius: var(--border-radius-lg);
+    padding: 3rem;
+    box-shadow: var(--shadow-md);
+    position: relative;
+    overflow: hidden;
+}
+
+.confidence-tips-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: var(--gradient-confidence);
+}
+
+.tip-card {
+    padding: 2rem 1rem;
+    transition: all 0.3s ease;
+}
+
+.tip-card:hover {
+    transform: scale(1.05);
+}
+
+.tip-card h5 {
+    font-weight: 600;
+    color: var(--charisma-black);
+    margin-bottom: 1rem;
+}
+
+.tip-card p {
+    color: var(--charisma-silver);
+    margin: 0;
+}
+
+/* Form Styles */
+.charisma-form {
+    background: white;
+    border-radius: var(--border-radius-lg);
+    padding: 3rem;
+    box-shadow: var(--shadow-lg);
+}
+
+.form-section {
+    margin-bottom: 2rem;
+    position: relative;
+}
+
+.section-subtitle {
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--charisma-black);
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.form-control, .form-select {
+    border: 2px solid #e2e8f0;
+    border-radius: var(--border-radius);
+    padding: 0.75rem 1rem;
+    transition: all 0.3s ease;
+    font-weight: 500;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--charisma-gold);
+    box-shadow: 0 0 0 0.2rem rgba(255, 215, 0, 0.25);
+    transform: translateY(-2px);
+}
+
+.form-label {
+    color: var(--charisma-black);
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+
+.form-range {
+    margin: 1rem 0;
+}
+
+.form-range::-webkit-slider-thumb {
+    background: var(--charisma-gold);
+    border: 2px solid var(--charisma-black);
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.form-range::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+    box-shadow: var(--shadow-md);
+}
+
+/* Wardrobe Styles */
+.filter-section {
+    border-radius: var(--border-radius);
+    border: 2px solid #e2e8f0;
+}
+
+.wardrobe-item-card {
+    background: white;
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    transition: all 0.3s ease;
+    height: 100%;
+}
+
+.wardrobe-item-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lg);
+}
+
+.item-image-container {
+    position: relative;
+    height: 200px;
+    overflow: hidden;
+}
+
+.item-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.wardrobe-item-card:hover .item-image {
+    transform: scale(1.1);
+}
+
+.item-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+}
+
+.confidence-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: var(--gradient-confidence);
+    color: white;
+    padding: 0.5rem;
+    border-radius: 10px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-align: center;
+    min-width: 50px;
+    box-shadow: var(--shadow-sm);
+}
+
+.confidence-score {
+    display: block;
+    font-size: 1rem;
+    line-height: 1;
+}
+
+.confidence-badge small {
+    font-size: 0.6rem;
+    opacity: 0.9;
+}
+
+.item-details {
+    padding: 1.5rem;
+}
+
+.item-name {
+    font-weight: 600;
+    color: var(--charisma-black);
+    margin-bottom: 0.75rem;
+}
+
+.item-meta {
+    margin-bottom: 1rem;
+}
+
+.item-meta .badge {
+    margin-right: 0.5rem;
+    margin-bottom: 0.25rem;
+}
+
+.item-brand {
+    color: var(--charisma-silver);
+    font-size: 0.875rem;
+    margin-bottom: 1rem;
+}
+
+/* Charisma Metrics */
+.charisma-metrics {
+    margin-bottom: 1rem;
+}
+
+.metric {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.75rem;
+    font-size: 0.875rem;
+}
+
+.metric:last-child {
+    margin-bottom: 0;
+}
+
+.metric-label {
+    flex: 0 0 120px;
+    font-weight: 500;
+    color: var(--charisma-silver);
+}
+
+.metric-bar {
+    flex: 1;
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 4px;
+    margin: 0 0.75rem;
+    overflow: hidden;
+}
+
+.metric-fill {
+    height: 100%;
+    background: var(--gradient-primary);
+    border-radius: 4px;
+    transition: width 1s ease-out;
+    transform-origin: left;
+}
+
+.metric-fill.bg-warning {
+    background: var(--gradient-warning);
+}
+
+.metric-value {
+    flex: 0 0 40px;
+    font-weight: 600;
+    color: var(--charisma-black);
+    text-align: right;
+}
+
+.item-footer {
+    padding-top: 1rem;
+    border-top: 1px solid #e2e8f0;
+}
+
+/* Empty State */
+.empty-state {
+    background: white;
+    border-radius: var(--border-radius-lg);
+    padding: 4rem 2rem;
+    box-shadow: var(--shadow-md);
+}
+
+.empty-icon {
+    opacity: 0.5;
+}
+
+/* Quick Actions */
+.quick-actions-section {
+    background: var(--gradient-power) !important;
+    position: relative;
+    overflow: hidden;
+}
+
+.quick-actions-section::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255, 215, 0, 0.1) 0%, transparent 70%);
+    animation: pulse 3s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 0.5; }
+    50% { transform: scale(1.1); opacity: 0.8; }
+}
+
+/* Statistics */
+.stats-section {
+    background: white;
+    border-radius: var(--border-radius-lg);
+    padding: 3rem;
+    box-shadow: var(--shadow-md);
+}
+
+.stat-box {
+    text-align: center;
+    padding: 2rem 1rem;
+    border-radius: var(--border-radius);
+    background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+    transition: all 0.3s ease;
+}
+
+.stat-box:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-md);
+}
+
+.stat-box h5 {
+    font-weight: 600;
+    color: var(--charisma-silver);
+    margin-bottom: 1rem;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.stat-box .stat-number {
+    font-size: 3rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    font-family: var(--font-display);
+}
+
+/* Weekly Planner Styles */
+.page-header {
+    margin-bottom: 3rem;
+}
+
+.week-info {
+    margin-bottom: 1rem;
+}
+
+.day-card {
+    background: white;
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    transition: all 0.3s ease;
+    height: 100%;
+    position: relative;
+}
+
+.day-card.today {
+    border: 3px solid var(--charisma-gold);
+    box-shadow: var(--shadow-charisma);
+}
+
+.day-card.today::before {
+    content: 'TODAY';
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: var(--charisma-gold);
+    color: var(--charisma-black);
+    padding: 0.25rem 0.75rem;
+    border-radius: 15px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    z-index: 2;
+}
+
+.day-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lg);
+}
+
+.day-header {
+    padding: 1.5rem 1.5rem 1rem;
+    background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+    display: flex;
+    justify-content: between;
+    align-items: flex-start;
+}
+
+.day-name {
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--charisma-black);
+    margin: 0;
+    font-size: 1.25rem;
+}
+
+.day-date {
+    color: var(--charisma-silver);
+    margin: 0;
+    font-size: 0.875rem;
+}
+
+.weather-info {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.weather-icon {
+    color: var(--charisma-gold);
+}
+
+.weather-temp {
+    font-weight: 600;
+    color: var(--charisma-black);
+}
+
+.outfit-info {
+    padding: 1.5rem;
+}
+
+.outfit-header {
+    display: flex;
+    justify-content: between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+}
+
+.charisma-badge-small {
+    background: var(--gradient-confidence);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 15px;
+    text-align: center;
+    font-size: 0.75rem;
+}
+
+.charisma-badge-small .score {
+    font-weight: 700;
+}
+
+.confidence-level-indicator {
+    margin-bottom: 1rem;
+}
+
+.outfit-items-mini {
+    margin-bottom: 1.5rem;
+}
+
+.outfit-item-mini {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.color-indicator {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 1px solid #e2e8f0;
+}
+
+.outfit-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.no-outfit {
+    padding: 2rem 1.5rem;
+    text-align: center;
+}
+
+/* Weekly Stats */
+.weekly-stats {
+    position: relative;
+    overflow: hidden;
+}
+
+.weekly-stats::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--gradient-confidence);
+}
+
+.stat-item {
+    padding: 1rem;
+}
+
+.stat-value {
+    font-size: 2.5rem;
+    font-weight: 700;
+    font-family: var(--font-display);
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    color: var(--charisma-silver);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Weekly Tips */
+.weekly-tips {
+    background: white;
+    border-radius: var(--border-radius-lg);
+    padding: 3rem;
+    box-shadow: var(--shadow-md);
+}
+
+.tip-card-weekly {
+    text-align: center;
+    padding: 2rem 1rem;
+    height: 100%;
+    transition: all 0.3s ease;
+}
+
+.tip-card-weekly:hover {
+    transform: translateY(-5px);
+}
+
+.tip-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+    font-size: 1.5rem;
+}
+
+.tip-card-weekly h5 {
+    font-weight: 600;
+    color: var(--charisma-black);
+    margin-bottom: 1rem;
+}
+
+.tip-card-weekly p {
+    color: var(--charisma-silver);
+    margin: 0;
+}
+
+/* Outfit Detail Styles */
+.outfit-detail-header {
+    position: relative;
+}
+
+.charisma-score-large {
+    text-align: center;
+}
+
+.score-circle {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: var(--gradient-confidence);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    margin-bottom: 1rem;
+    box-shadow: var(--shadow-charisma);
+}
+
+.score-number {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.score-label {
+    font-size: 0.75rem;
+    opacity: 0.9;
+}
+
+.confidence-level-large {
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Outfit Visualization */
+.outfit-visualization {
+    background: white;
+    border-radius: var(--border-radius-lg);
+    padding: 2rem;
+    box-shadow: var(--shadow-md);
+}
+
+.outfit-piece-card {
+    background: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    transition: all 0.3s ease;
+    height: 100%;
+}
+
+.piece-image-container {
+    position: relative;
+    height: 200px;
+    overflow: hidden;
+}
+
+.piece-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.piece-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+}
+
+.piece-confidence-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: var(--gradient-confidence);
+    color: white;
+    padding: 0.5rem;
+    border-radius: 50%;
+    font-weight: 700;
+    font-size: 0.875rem;
+    min-width: 35px;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+}
+
+.piece-details {
+    padding: 1.5rem;
+}
+
+.piece-name {
+    font-weight: 600;
+    color: var(--charisma-black);
+    margin-bottom: 0.75rem;
+}
+
+.piece-meta {
+    margin-bottom: 1rem;
+}
+
+.piece-brand {
+    color: var(--charisma-silver);
+    font-size: 0.875rem;
+    margin-bottom: 1rem;
+}
+
+.piece-metrics {
+    margin-top: 1rem;
+}
+
+.metric-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.metric-bar-small {
+    flex: 1;
+    height: 6px;
+    background: #e2e8f0;
+    border-radius: 3px;
+    margin: 0 0.75rem;
+    overflow: hidden;
+}
+
+/* Accessories Section */
+.accessories-section {
+    background: #f8fafc;
+    border-radius: var(--border-radius);
+    padding: 1.5rem;
+}
+
+.accessory-card {
+    background: white;
+    border-radius: var(--border-radius);
+    padding: 1.5rem;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.3s ease;
+    height: 100%;
+}
+
+.accessory-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+
+.accessory-icon {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+}
+
+.accessory-name {
+    font-weight: 600;
+    color: var(--charisma-black);
+    margin-bottom: 0.5rem;
+}
+
+.accessory-confidence {
+    background: var(--gradient-success);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 15px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    display: inline-block;
+    margin-top: 0.75rem;
+}
+
+/* Charisma Analysis */
+.charisma-analysis {
+    background: white;
+    border-radius: var(--border-radius-lg);
+    padding: 2rem;
+    box-shadow: var(--shadow-md);
+}
+
+.analysis-card {
+    background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+    border-radius: var(--border-radius);
+    padding: 2rem;
+}
+
+.analysis-title {
+    font-weight: 600;
+    color: var(--charisma-black);
+    margin-bottom: 1rem;
+}
+
+.analysis-factors {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.analysis-factors li {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #e2e8f0;
+    color: var(--charisma-silver);
+}
+
+.analysis-factors li:last-child {
+    border-bottom: none;
+}
+
+.confidence-progression {
+    text-align: center;
+}
+
+.confidence-scale {
+    margin-top: 1rem;
+}
+
+.scale-bar {
+    height: 20px;
+    background: #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 0.5rem;
+}
+
+.scale-fill {
+    height: 100%;
+    border-radius: 10px;
+    transition: width 1.5s ease-out;
+}
+
+.scale-labels {
+    display: flex;
+    justify-content: between;
+    font-size: 0.75rem;
+    color: var(--charisma-silver);
+}
+
+/* Tips Sections */
+.tips-section {
+    background: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+}
+
+.tips-title {
+    font-weight: 600;
+    color: var(--charisma-black);
+    margin-bottom: 0;
+    padding: 1.5rem 1.5rem 0;
+}
+
+.tips-card {
+    padding: 1.5rem;
+}
+
+.tips-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.tip-item {
+    display: flex;
+    align-items: flex-start;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid #f1f5f9;
+    color: var(--charisma-silver);
+    line-height: 1.5;
+}
+
+.tip-item:last-child {
+    border-bottom: none;
+}
+
+/* Ratings Section */
+.ratings-section {
+    background: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+}
+
+.rating-item {
+    padding: 1rem 0;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.rating-item:last-child {
+    border-bottom: none;
+}
+
+.rating-header {
+    display: flex;
+    justify-content: between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.rating-date {
+    font-weight: 500;
+    color: var(--charisma-black);
+}
+
+.rating-score {
+    background: var(--gradient-confidence);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 15px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.rating-confidence {
+    color: var(--charisma-silver);
+    font-size: 0.875rem;
+    margin-bottom: 0.5rem;
+}
+
+.rating-compliments {
+    color: var(--confidence-high);
+    font-size: 0.875rem;
+    margin-bottom: 0.5rem;
+}
+
+.rating-notes {
+    font-style: italic;
+}
+
+/* Outfit Actions */
+.outfit-actions {
+    background: white;
+    border-radius: var(--border-radius);
+    padding: 2rem;
+    box-shadow: var(--shadow-md);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .main-content {
+        padding-top: 80px;
+    }
+    
+    .hero-section {
+        margin: -20px -15px 40px -15px;
+        border-radius: 0 0 30px 30px;
+    }
+    
+    .stat-card {
+        margin-bottom: 1rem;
+    }
+    
+    .action-card {
+        margin-bottom: 1.5rem;
+    }
+    
+    .charisma-form {
+        padding: 2rem 1.5rem;
+    }
+    
+    .day-card {
+        margin-bottom: 1.5rem;
+    }
+    
+    .outfit-piece-card {
+        margin-bottom: 1.5rem;
+    }
+    
+    .charisma-score-large {
+        margin-bottom: 2rem;
+    }
+    
+    .tips-section {
+        margin-bottom: 1.5rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .hero-section h1 {
+        font-size: 2rem;
+    }
+    
+    .stat-number {
+        font-size: 2rem;
+    }
+    
+    .score-circle {
+        width: 80px;
+        height: 80px;
+    }
+    
+    .score-number {
+        font-size: 1.5rem;
+    }
+    
+    .section-title {
+        font-size: 1.5rem;
+    }
+}
+
+/* Animation Classes */
+.fade-in {
+    animation: fadeIn 0.6s ease-out;
+}
+
+.slide-up {
+    animation: slideUp 0.6s ease-out;
+}
+
+.scale-in {
+    animation: scaleIn 0.4s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideUp {
+    from { 
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to { 
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes scaleIn {
+    from { 
+        opacity: 0;
+        transform: scale(0.9);
+    }
+    to { 
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Hover Effects */
+.hover-lift:hover {
+    transform: translateY(-5px);
+    transition: transform 0.3s ease;
+}
+
+.hover-glow:hover {
+    box-shadow: 0 0 30px rgba(255, 215, 0, 0.4);
+    transition: box-shadow 0.3s ease;
+}
+
+/* Focus States */
+.btn:focus,
+.form-control:focus,
+.form-select:focus {
+    outline: none;
+    box-shadow: 0 0 0 0.2rem rgba(255, 215, 0, 0.25);
+}
+
+/* Print Styles */
+@media print {
+    .navbar,
+    .outfit-actions,
+    .btn {
+        display: none !important;
+    }
+    
+    .main-content {
+        padding-top: 0;
+    }
+    
+    .hero-section {
+        background: white !important;
+        color: black !important;
+        margin: 0;
+        border-radius: 0;
+    }
+    
+    .outfit-card,
+    .wardrobe-item-card,
+    .day-card {
+        break-inside: avoid;
+        box-shadow: none;
+        border: 1px solid #e2e8f0;
+    }
+}

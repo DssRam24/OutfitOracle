@@ -1,0 +1,456 @@
+{% extends "base.html" %}
+
+{% block title %}{{ outfit.name }} - SmartFit Planner{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Outfit Header -->
+        <div class="outfit-detail-header mb-4">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <h1 class="display-6 fw-bold">{{ outfit.name }}</h1>
+                    <p class="text-muted mb-2">
+                        <i class="fas fa-calendar me-1"></i>{{ outfit.created_at.strftime('%B %d, %Y') }}
+                        {% if outfit.occasion %}
+                        <span class="ms-3">
+                            <i class="fas fa-tag me-1"></i>{{ outfit.occasion.title() }}
+                        </span>
+                        {% endif %}
+                        {% if outfit.weather_condition %}
+                        <span class="ms-3">
+                            <i class="fas fa-cloud me-1"></i>{{ outfit.weather_condition.title() }} Weather
+                        </span>
+                        {% endif %}
+                    </p>
+                </div>
+                
+                <div class="charisma-score-large">
+                    <div class="score-circle">
+                        <span class="score-number">{{ outfit.charisma_score }}</span>
+                        <small class="score-label">Charisma</small>
+                    </div>
+                    <div class="confidence-level-large confidence-{{ outfit.confidence_level.lower() }}">
+                        <i class="fas fa-bolt me-1"></i>{{ outfit.confidence_level }} Confidence
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Outfit Visualization -->
+        <div class="outfit-visualization mb-5">
+            <h3 class="section-title mb-3">
+                <i class="fas fa-eye text-primary me-2"></i>
+                Outfit Breakdown
+            </h3>
+            
+            <div class="row">
+                <!-- Shirt -->
+                {% if outfit.shirt %}
+                <div class="col-md-4 mb-3">
+                    <div class="outfit-piece-card">
+                        <div class="piece-image-container">
+                            {% if outfit.shirt.image_path %}
+                            <img src="{{ url_for('static', filename=outfit.shirt.image_path) }}" 
+                                 alt="{{ outfit.shirt.name }}" class="piece-image">
+                            {% else %}
+                            <div class="piece-placeholder">
+                                <i class="fas fa-tshirt fa-3x text-primary"></i>
+                            </div>
+                            {% endif %}
+                            <div class="piece-confidence-badge">{{ outfit.shirt.confidence_boost }}</div>
+                        </div>
+                        
+                        <div class="piece-details">
+                            <h5 class="piece-name">{{ outfit.shirt.name }}</h5>
+                            <div class="piece-meta">
+                                <span class="badge bg-primary">Shirt</span>
+                                <span class="badge bg-secondary">{{ outfit.shirt.color.title() }}</span>
+                                <span class="badge bg-info">{{ outfit.shirt.formality.title() }}</span>
+                            </div>
+                            {% if outfit.shirt.brand %}
+                            <p class="piece-brand">
+                                <i class="fas fa-tag me-1"></i>{{ outfit.shirt.brand }}
+                            </p>
+                            {% endif %}
+                            
+                            <div class="piece-metrics">
+                                <div class="metric-row">
+                                    <span class="metric-label">Fit Quality:</span>
+                                    <div class="metric-bar-small">
+                                        <div class="metric-fill" style="width: {{ (outfit.shirt.fit_rating/10)*100 }}%"></div>
+                                    </div>
+                                    <span class="metric-value">{{ outfit.shirt.fit_rating }}/10</span>
+                                </div>
+                                <div class="metric-row">
+                                    <span class="metric-label">Color Psychology:</span>
+                                    <div class="metric-bar-small">
+                                        <div class="metric-fill bg-warning" style="width: {{ (outfit.shirt.color_psychology_score/10)*100 }}%"></div>
+                                    </div>
+                                    <span class="metric-value">{{ outfit.shirt.color_psychology_score }}/10</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Pants -->
+                {% if outfit.pants %}
+                <div class="col-md-4 mb-3">
+                    <div class="outfit-piece-card">
+                        <div class="piece-image-container">
+                            {% if outfit.pants.image_path %}
+                            <img src="{{ url_for('static', filename=outfit.pants.image_path) }}" 
+                                 alt="{{ outfit.pants.name }}" class="piece-image">
+                            {% else %}
+                            <div class="piece-placeholder">
+                                <i class="fas fa-user-tie fa-3x text-success"></i>
+                            </div>
+                            {% endif %}
+                            <div class="piece-confidence-badge">{{ outfit.pants.confidence_boost }}</div>
+                        </div>
+                        
+                        <div class="piece-details">
+                            <h5 class="piece-name">{{ outfit.pants.name }}</h5>
+                            <div class="piece-meta">
+                                <span class="badge bg-success">Pants</span>
+                                <span class="badge bg-secondary">{{ outfit.pants.color.title() }}</span>
+                                <span class="badge bg-info">{{ outfit.pants.formality.title() }}</span>
+                            </div>
+                            {% if outfit.pants.brand %}
+                            <p class="piece-brand">
+                                <i class="fas fa-tag me-1"></i>{{ outfit.pants.brand }}
+                            </p>
+                            {% endif %}
+                            
+                            <div class="piece-metrics">
+                                <div class="metric-row">
+                                    <span class="metric-label">Fit Quality:</span>
+                                    <div class="metric-bar-small">
+                                        <div class="metric-fill" style="width: {{ (outfit.pants.fit_rating/10)*100 }}%"></div>
+                                    </div>
+                                    <span class="metric-value">{{ outfit.pants.fit_rating }}/10</span>
+                                </div>
+                                <div class="metric-row">
+                                    <span class="metric-label">Color Psychology:</span>
+                                    <div class="metric-bar-small">
+                                        <div class="metric-fill bg-warning" style="width: {{ (outfit.pants.color_psychology_score/10)*100 }}%"></div>
+                                    </div>
+                                    <span class="metric-value">{{ outfit.pants.color_psychology_score }}/10</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Shoes -->
+                {% if outfit.shoes %}
+                <div class="col-md-4 mb-3">
+                    <div class="outfit-piece-card">
+                        <div class="piece-image-container">
+                            {% if outfit.shoes.image_path %}
+                            <img src="{{ url_for('static', filename=outfit.shoes.image_path) }}" 
+                                 alt="{{ outfit.shoes.name }}" class="piece-image">
+                            {% else %}
+                            <div class="piece-placeholder">
+                                <i class="fas fa-shoe-prints fa-3x text-info"></i>
+                            </div>
+                            {% endif %}
+                            <div class="piece-confidence-badge">{{ outfit.shoes.confidence_boost }}</div>
+                        </div>
+                        
+                        <div class="piece-details">
+                            <h5 class="piece-name">{{ outfit.shoes.name }}</h5>
+                            <div class="piece-meta">
+                                <span class="badge bg-info">Shoes</span>
+                                <span class="badge bg-secondary">{{ outfit.shoes.color.title() }}</span>
+                                <span class="badge bg-info">{{ outfit.shoes.formality.title() }}</span>
+                            </div>
+                            {% if outfit.shoes.brand %}
+                            <p class="piece-brand">
+                                <i class="fas fa-tag me-1"></i>{{ outfit.shoes.brand }}
+                            </p>
+                            {% endif %}
+                            
+                            <div class="piece-metrics">
+                                <div class="metric-row">
+                                    <span class="metric-label">Fit Quality:</span>
+                                    <div class="metric-bar-small">
+                                        <div class="metric-fill" style="width: {{ (outfit.shoes.fit_rating/10)*100 }}%"></div>
+                                    </div>
+                                    <span class="metric-value">{{ outfit.shoes.fit_rating }}/10</span>
+                                </div>
+                                <div class="metric-row">
+                                    <span class="metric-label">Color Psychology:</span>
+                                    <div class="metric-bar-small">
+                                        <div class="metric-fill bg-warning" style="width: {{ (outfit.shoes.color_psychology_score/10)*100 }}%"></div>
+                                    </div>
+                                    <span class="metric-value">{{ outfit.shoes.color_psychology_score }}/10</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Accessories -->
+            {% if accessories %}
+            <div class="accessories-section mt-4">
+                <h4 class="mb-3">
+                    <i class="fas fa-gem text-warning me-2"></i>
+                    Accessories
+                </h4>
+                <div class="row">
+                    {% for accessory in accessories %}
+                    <div class="col-md-3 col-sm-6 mb-3">
+                        <div class="accessory-card">
+                            <div class="accessory-icon">
+                                <i class="fas fa-{{ 'watch' if accessory.accessory_type == 'watch' else 'user-tie' if accessory.accessory_type == 'tie' else 'gem' }} text-warning"></i>
+                            </div>
+                            <h6 class="accessory-name">{{ accessory.name }}</h6>
+                            <small class="text-muted">{{ accessory.accessory_type.title() if accessory.accessory_type else 'Accessory' }}</small>
+                            <div class="accessory-confidence">+{{ accessory.confidence_boost }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Charisma Analysis -->
+        {% if charisma_breakdown %}
+        <div class="charisma-analysis mb-5">
+            <h3 class="section-title mb-3">
+                <i class="fas fa-chart-line text-success me-2"></i>
+                Charisma Analysis
+            </h3>
+            
+            <div class="analysis-card">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5 class="analysis-title">Breakdown Factors</h5>
+                        <ul class="analysis-factors">
+                            {% for factor in charisma_breakdown.factors %}
+                            <li>{{ factor }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="confidence-progression">
+                            <h5 class="analysis-title">Confidence Level</h5>
+                            <div class="confidence-scale">
+                                <div class="scale-bar">
+                                    <div class="scale-fill confidence-{{ charisma_breakdown.confidence_level.lower() }}" 
+                                         style="width: {{ (charisma_breakdown.total_score/10)*100 }}%"></div>
+                                </div>
+                                <div class="scale-labels">
+                                    <span>Low</span>
+                                    <span>Medium</span>
+                                    <span>High</span>
+                                    <span>Elite</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Action Buttons -->
+        <div class="outfit-actions mb-5">
+            <div class="d-flex gap-3 flex-wrap">
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#ratingModal">
+                    <i class="fas fa-star me-1"></i>Rate This Outfit
+                </button>
+                <a href="{{ url_for('generate_outfit') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-magic me-1"></i>Generate Similar
+                </a>
+                <a href="{{ url_for('wardrobe') }}" class="btn btn-outline-dark">
+                    <i class="fas fa-arrow-left me-1"></i>Back to Wardrobe
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+        <!-- Grooming Tips -->
+        {% if grooming_tips %}
+        <div class="tips-section mb-4">
+            <h4 class="tips-title">
+                <i class="fas fa-scissors text-primary me-2"></i>
+                Grooming Excellence
+            </h4>
+            <div class="tips-card">
+                <ul class="tips-list">
+                    {% for tip in grooming_tips %}
+                    <li class="tip-item">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        {{ tip }}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Body Language Tips -->
+        {% if body_language_tips %}
+        <div class="tips-section mb-4">
+            <h4 class="tips-title">
+                <i class="fas fa-user-ninja text-warning me-2"></i>
+                Commanding Presence
+            </h4>
+            <div class="tips-card">
+                <ul class="tips-list">
+                    {% for tip in body_language_tips %}
+                    <li class="tip-item">
+                        <i class="fas fa-bolt text-warning me-2"></i>
+                        {{ tip }}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Previous Ratings -->
+        {% if outfit.ratings %}
+        <div class="ratings-section">
+            <h4 class="tips-title">
+                <i class="fas fa-history text-info me-2"></i>
+                Wear History
+            </h4>
+            <div class="tips-card">
+                {% for rating in outfit.ratings[-3:] %}
+                <div class="rating-item">
+                    <div class="rating-header">
+                        <span class="rating-date">{{ rating.date_worn.strftime('%m/%d/%Y') }}</span>
+                        <span class="rating-score">{{ rating.user_rating }}/10</span>
+                    </div>
+                    <div class="rating-confidence">
+                        Confidence felt: {{ rating.confidence_felt }}/10
+                    </div>
+                    {% if rating.compliments_received > 0 %}
+                    <div class="rating-compliments">
+                        <i class="fas fa-heart text-danger me-1"></i>
+                        {{ rating.compliments_received }} compliment{{ 's' if rating.compliments_received != 1 else '' }}
+                    </div>
+                    {% endif %}
+                    {% if rating.notes %}
+                    <div class="rating-notes">
+                        <small class="text-muted">"{{ rating.notes }}"</small>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Rating Modal -->
+<div class="modal fade" id="ratingModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-star text-warning me-2"></i>
+                    Rate Your Experience
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('rate_outfit', outfit_id=outfit.id) }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="user_rating" class="form-label fw-semibold">Overall Rating</label>
+                        <input type="range" class="form-range" id="user_rating" name="user_rating" 
+                               min="1" max="10" value="5" oninput="updateRatingDisplay()">
+                        <div class="d-flex justify-content-between">
+                            <small class="text-muted">Poor</small>
+                            <span id="rating_value" class="fw-semibold">5</span>
+                            <small class="text-muted">Excellent</small>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="confidence_felt" class="form-label fw-semibold">Confidence Level Felt</label>
+                        <input type="range" class="form-range" id="confidence_felt" name="confidence_felt" 
+                               min="1" max="10" value="5" oninput="updateConfidenceDisplay()">
+                        <div class="d-flex justify-content-between">
+                            <small class="text-muted">Unsure</small>
+                            <span id="confidence_value" class="fw-semibold">5</span>
+                            <small class="text-muted">Commanding</small>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="compliments_received" class="form-label fw-semibold">Compliments Received</label>
+                        <input type="number" class="form-control" id="compliments_received" name="compliments_received" 
+                               min="0" max="50" value="0">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="notes" class="form-label fw-semibold">Notes (Optional)</label>
+                        <textarea class="form-control" id="notes" name="notes" rows="3" 
+                                  placeholder="How did this outfit make you feel? Any reactions you noticed?"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-1"></i>Save Rating
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function updateRatingDisplay() {
+    const ratingRange = document.getElementById('user_rating');
+    const ratingValue = document.getElementById('rating_value');
+    ratingValue.textContent = ratingRange.value;
+}
+
+function updateConfidenceDisplay() {
+    const confidenceRange = document.getElementById('confidence_felt');
+    const confidenceValue = document.getElementById('confidence_value');
+    confidenceValue.textContent = confidenceRange.value;
+}
+
+// Animate metric bars on page load
+document.addEventListener('DOMContentLoaded', function() {
+    const metricFills = document.querySelectorAll('.metric-fill, .scale-fill');
+    
+    metricFills.forEach((fill, index) => {
+        setTimeout(() => {
+            fill.style.transition = 'width 1s ease-out';
+            fill.style.width = fill.style.width || '0%';
+        }, index * 200);
+    });
+});
+
+// Add hover effects to piece cards
+document.querySelectorAll('.outfit-piece-card').forEach(card => {
+    card.addEventListener('mouseenter', function() {
+        this.style.transform = 'translateY(-5px)';
+        this.style.boxShadow = '0 10px 25px rgba(0,0,0,0.15)';
+    });
+    
+    card.addEventListener('mouseleave', function() {
+        this.style.transform = 'translateY(0)';
+        this.style.boxShadow = '0 5px 15px rgba(0,0,0,0.1)';
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+
+{% block title %}Add Item - SmartFit Planner{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="page-header text-center mb-5">
+            <h1 class="display-5 fw-bold">
+                <i class="fas fa-plus-circle text-warning me-3"></i>
+                Expand Your Charisma Arsenal
+            </h1>
+            <p class="lead text-muted">Add new items with confidence-building assessment</p>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data" class="charisma-form">
+            <div class="row">
+                <!-- Basic Information -->
+                <div class="col-md-6">
+                    <div class="form-section">
+                        <h4 class="section-subtitle">
+                            <i class="fas fa-info-circle text-primary me-2"></i>
+                            Basic Information
+                        </h4>
+                        
+                        <div class="mb-3">
+                            <label for="name" class="form-label fw-semibold">Item Name *</label>
+                            <input type="text" class="form-control" id="name" name="name" required 
+                                   placeholder="e.g., Navy Power Blazer">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="type" class="form-label fw-semibold">Type *</label>
+                            <select class="form-select" id="type" name="type" required onchange="toggleAccessoryType()">
+                                <option value="">Choose item type...</option>
+                                <option value="shirt">Shirt/Top</option>
+                                <option value="pants">Pants/Bottoms</option>
+                                <option value="shoes">Shoes</option>
+                                <option value="accessory">Accessory</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3" id="accessory_type_group" style="display: none;">
+                            <label for="accessory_type" class="form-label fw-semibold">Accessory Type</label>
+                            <select class="form-select" id="accessory_type" name="accessory_type">
+                                <option value="">Select accessory type...</option>
+                                <option value="watch">Watch</option>
+                                <option value="tie">Tie</option>
+                                <option value="belt">Belt</option>
+                                <option value="bracelet">Bracelet</option>
+                                <option value="necklace">Necklace</option>
+                                <option value="cufflinks">Cufflinks</option>
+                                <option value="scarf">Scarf</option>
+                                <option value="hat">Hat</option>
+                                <option value="bag">Bag</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="brand" class="form-label fw-semibold">Brand</label>
+                            <input type="text" class="form-control" id="brand" name="brand" 
+                                   placeholder="e.g., Hugo Boss, Zara">
+                            <div class="form-text">Premium brands get confidence bonus points</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Style Properties -->
+                <div class="col-md-6">
+                    <div class="form-section">
+                        <h4 class="section-subtitle">
+                            <i class="fas fa-palette text-danger me-2"></i>
+                            Style Properties
+                        </h4>
+                        
+                        <div class="mb-3">
+                            <label for="color" class="form-label fw-semibold">Color *</label>
+                            <select class="form-select" id="color" name="color" required onchange="showColorPsychology()">
+                                <option value="">Select color...</option>
+                                <option value="black">Black</option>
+                                <option value="navy">Navy</option>
+                                <option value="white">White</option>
+                                <option value="grey">Grey</option>
+                                <option value="charcoal">Charcoal</option>
+                                <option value="blue">Blue</option>
+                                <option value="red">Red</option>
+                                <option value="burgundy">Burgundy</option>
+                                <option value="green">Green</option>
+                                <option value="brown">Brown</option>
+                                <option value="beige">Beige</option>
+                                <option value="tan">Tan</option>
+                                <option value="purple">Purple</option>
+                                <option value="maroon">Maroon</option>
+                                <option value="royal blue">Royal Blue</option>
+                                <option value="forest green">Forest Green</option>
+                                <option value="emerald">Emerald</option>
+                                <option value="yellow">Yellow</option>
+                                <option value="orange">Orange</option>
+                                <option value="pink">Pink</option>
+                            </select>
+                            <div id="color_psychology" class="form-text mt-2"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="formality" class="form-label fw-semibold">Formality Level *</label>
+                            <select class="form-select" id="formality" name="formality" required>
+                                <option value="">Select formality...</option>
+                                <option value="casual">Casual</option>
+                                <option value="business">Business</option>
+                                <option value="formal">Formal</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="season" class="form-label fw-semibold">Season *</label>
+                            <select class="form-select" id="season" name="season" required>
+                                <option value="">Select season...</option>
+                                <option value="spring">Spring</option>
+                                <option value="summer">Summer</option>
+                                <option value="fall">Fall</option>
+                                <option value="winter">Winter</option>
+                                <option value="all">All Seasons</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Confidence Assessment -->
+            <div class="form-section mt-4">
+                <h4 class="section-subtitle">
+                    <i class="fas fa-chart-line text-success me-2"></i>
+                    Confidence Assessment
+                </h4>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="fit_rating" class="form-label fw-semibold">Fit Quality</label>
+                            <input type="range" class="form-range" id="fit_rating" name="fit_rating" 
+                                   min="1" max="10" value="5" oninput="updateFitDisplay()">
+                            <div class="d-flex justify-content-between">
+                                <small class="text-muted">Poor</small>
+                                <span id="fit_value" class="fw-semibold">5</span>
+                                <small class="text-muted">Perfect</small>
+                            </div>
+                            <div class="form-text">How well does this item fit your body?</div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="image" class="form-label fw-semibold">Upload Image</label>
+                            <input type="file" class="form-control" id="image" name="image" 
+                                   accept="image/*" onchange="previewImage()">
+                            <div class="form-text">Add a photo to visualize your item</div>
+                        </div>
+                        
+                        <div id="image_preview" class="text-center" style="display: none;">
+                            <img id="preview_img" src="" alt="Preview" class="img-thumbnail" style="max-width: 150px; max-height: 150px;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="text-center mt-4">
+                <button type="submit" class="btn btn-warning btn-lg px-5">
+                    <i class="fas fa-plus-circle me-2"></i>
+                    Add to Charisma Arsenal
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Color Psychology Modal -->
+<div class="modal fade" id="colorPsychologyModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-brain text-primary me-2"></i>
+                    Color Psychology Insight
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="psychology_content">
+                <!-- Content will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Color psychology data
+const colorPsychology = {
+    'black': 'Powerful, sophisticated, authoritative - Commands respect and exudes confidence',
+    'navy': 'Trustworthy, professional, stable - Perfect for business and formal occasions',
+    'red': 'Confident, passionate, bold - Demands attention and shows leadership',
+    'white': 'Clean, honest, fresh - Projects clarity and sophistication',
+    'grey': 'Balanced, neutral, practical - Versatile and professional',
+    'charcoal': 'Sophisticated, modern, powerful - Elevated alternative to black',
+    'blue': 'Calm, trustworthy, reliable - Builds trust and rapport',
+    'burgundy': 'Refined, luxurious, mature - Shows sophistication and depth',
+    'green': 'Natural, calming, growth-oriented - Suggests stability and balance',
+    'brown': 'Reliable, grounded, stable - Conveys dependability and warmth',
+    'royal blue': 'Confident, trustworthy, bold - Combines authority with approachability',
+    'emerald': 'Wealthy, sophisticated, unique - Projects success and refinement'
+};
+
+function toggleAccessoryType() {
+    const typeSelect = document.getElementById('type');
+    const accessoryGroup = document.getElementById('accessory_type_group');
+    
+    if (typeSelect.value === 'accessory') {
+        accessoryGroup.style.display = 'block';
+    } else {
+        accessoryGroup.style.display = 'none';
+    }
+}
+
+function showColorPsychology() {
+    const colorSelect = document.getElementById('color');
+    const psychologyDiv = document.getElementById('color_psychology');
+    
+    if (colorSelect.value && colorPsychology[colorSelect.value]) {
+        psychologyDiv.innerHTML = `<i class="fas fa-lightbulb text-warning me-1"></i> ${colorPsychology[colorSelect.value]}`;
+        psychologyDiv.className = 'form-text mt-2 text-primary fw-semibold';
+    } else {
+        psychologyDiv.innerHTML = '';
+    }
+}
+
+function updateFitDisplay() {
+    const fitRange = document.getElementById('fit_rating');
+    const fitValue = document.getElementById('fit_value');
+    fitValue.textContent = fitRange.value;
+}
+
+function previewImage() {
+    const input = document.getElementById('image');
+    const preview = document.getElementById('image_preview');
+    const img = document.getElementById('preview_img');
+    
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        
+        reader.onload = function(e) {
+            img.src = e.target.result;
+            preview.style.display = 'block';
+        };
+        
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+// Form validation
+document.querySelector('.charisma-form').addEventListener('submit', function(e) {
+    const requiredFields = ['name', 'type', 'color', 'formality', 'season'];
+    let isValid = true;
+    
+    requiredFields.forEach(field => {
+        const input = document.getElementById(field);
+        if (!input.value.trim()) {
+            input.classList.add('is-invalid');
+            isValid = false;
+        } else {
+            input.classList.remove('is-invalid');
+        }
+    });
+    
+    if (!isValid) {
+        e.preventDefault();
+        alert('Please fill in all required fields marked with *');
+    }
+});
+</script>
+{% endblock %}
