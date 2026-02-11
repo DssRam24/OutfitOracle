@@ -1,54 +1,58 @@
-/* SmartFit Planner - Charisma & Confidence Styling */
+/* Outfit Oracle - Divine Style & Confidence Styling */
 
 /* Import Google Fonts */
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap');
 
 /* CSS Variables for Charisma Color Psychology */
 :root {
-    /* Confidence Colors */
-    --charisma-gold: #FFD700;
-    --charisma-red: #DC2626;
-    --charisma-black: #1F2937;
-    --charisma-white: #FFFFFF;
-    --charisma-navy: #1E3A8A;
-    --charisma-silver: #6B7280;
+    /* Confidence Colors - More Sophisticated Palette */
+    --charisma-gold: #D4AF37; /* Metallic Gold */
+    --charisma-red: #991B1B;  /* Deep Crimson */
+    --charisma-black: #0F172A; /* Slate 900 */
+    --charisma-white: #F8FAFC; /* Slate 50 */
+    --charisma-navy: #1E293B;  /* Slate 800 */
+    --charisma-silver: #94A3B8; /* Slate 400 */
+    --charisma-accent: #7C3AED; /* Violet 600 */
     
     /* Confidence Levels */
-    --confidence-low: #EF4444;
-    --confidence-medium: #F59E0B;
-    --confidence-high: #10B981;
-    --confidence-elite: #8B5CF6;
+    --confidence-low: #F87171;
+    --confidence-medium: #FBBF24;
+    --confidence-high: #34D399;
+    --confidence-elite: #A78BFA;
     
-    /* Gradients */
-    --gradient-confidence: linear-gradient(135deg, var(--charisma-gold), var(--charisma-red));
-    --gradient-power: linear-gradient(135deg, var(--charisma-black), var(--charisma-navy));
-    --gradient-success: linear-gradient(135deg, #10B981, #059669);
-    --gradient-danger: linear-gradient(135deg, #EF4444, #DC2626);
-    --gradient-primary: linear-gradient(135deg, #3B82F6, #1D4ED8);
+    /* Gradients - More Mystic/Aesthetic */
+    --gradient-confidence: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
+    --gradient-power: linear-gradient(135deg, #D4AF37 0%, #991B1B 100%);
+    --gradient-success: linear-gradient(135deg, #059669, #10B981);
+    --gradient-danger: linear-gradient(135deg, #DC2626, #EF4444);
+    --gradient-primary: linear-gradient(135deg, #7C3AED, #4F46E5);
     --gradient-warning: linear-gradient(135deg, #F59E0B, #D97706);
+    --gradient-oracle: linear-gradient(135deg, #D4AF37 0%, #7C3AED 100%);
     
     /* Typography */
     --font-primary: 'Inter', sans-serif;
     --font-display: 'Playfair Display', serif;
     
     /* Spacing */
-    --section-padding: 4rem 0;
-    --card-padding: 2rem;
-    --border-radius: 12px;
-    --border-radius-lg: 20px;
+    --section-padding: 5rem 0;
+    --card-padding: 2.5rem;
+    --border-radius: 16px;
+    --border-radius-lg: 24px;
     
     /* Shadows */
-    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.1);
-    --shadow-md: 0 5px 15px rgba(0, 0, 0, 0.1);
-    --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.15);
-    --shadow-charisma: 0 15px 35px rgba(255, 215, 0, 0.3);
+    --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    --shadow-charisma: 0 20px 40px rgba(212, 175, 55, 0.2);
+    --shadow-oracle: 0 20px 40px rgba(124, 58, 237, 0.2);
 }
 
 /* Base Styles */
 body {
     font-family: var(--font-primary);
     line-height: 1.6;
-    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    background: #0F172A;
+    color: var(--charisma-white);
     min-height: 100vh;
 }
 
@@ -100,6 +104,7 @@ body {
     margin: -40px -15px 60px -15px;
     position: relative;
     overflow: hidden;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.3);
 }
 
 .hero-section::before {
@@ -133,14 +138,15 @@ body {
 }
 
 .progress-bar {
-    background: var(--charisma-white);
+    background: var(--charisma-gold);
     transition: width 1.5s ease-out;
-    box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+    box-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
 }
 
 /* Stat Cards */
 .stat-card {
-    background: white;
+    background: var(--charisma-navy);
+    border: 1px solid rgba(212, 175, 55, 0.2);
     border-radius: var(--border-radius);
     padding: 1.5rem;
     box-shadow: var(--shadow-md);
@@ -156,7 +162,7 @@ body {
     left: 0;
     right: 0;
     height: 4px;
-    background: var(--gradient-confidence);
+    background: var(--gradient-oracle);
 }
 
 .stat-card:hover {
@@ -179,7 +185,7 @@ body {
 .stat-number {
     font-size: 2.5rem;
     font-weight: 700;
-    color: var(--charisma-black);
+    color: var(--charisma-gold);
     margin: 0;
     font-family: var(--font-display);
 }
@@ -216,7 +222,8 @@ body {
 
 /* Action Cards */
 .action-card {
-    background: white;
+    background: var(--charisma-navy);
+    border: 1px solid rgba(212, 175, 55, 0.1);
     border-radius: var(--border-radius);
     padding: 2rem;
     box-shadow: var(--shadow-md);
@@ -234,7 +241,7 @@ body {
     left: -50%;
     width: 200%;
     height: 200%;
-    background: radial-gradient(circle, rgba(255, 215, 0, 0.1) 0%, transparent 70%);
+    background: radial-gradient(circle, rgba(124, 58, 237, 0.1) 0%, transparent 70%);
     transform: scale(0);
     transition: transform 0.5s ease;
 }
@@ -245,7 +252,7 @@ body {
 
 .action-card:hover {
     transform: translateY(-10px);
-    box-shadow: var(--shadow-charisma);
+    box-shadow: var(--shadow-oracle);
 }
 
 .action-icon {
@@ -269,7 +276,7 @@ body {
 
 .action-title {
     font-weight: 600;
-    color: var(--charisma-black);
+    color: var(--charisma-gold);
     margin-bottom: 1rem;
     position: relative;
     z-index: 1;
@@ -284,7 +291,8 @@ body {
 
 /* Outfit Cards */
 .outfit-card {
-    background: white;
+    background: var(--charisma-navy);
+    border: 1px solid rgba(212, 175, 55, 0.1);
     border-radius: var(--border-radius);
     overflow: hidden;
     box-shadow: var(--shadow-md);
@@ -306,7 +314,7 @@ body {
 
 .outfit-name {
     font-weight: 600;
-    color: var(--charisma-black);
+    color: var(--charisma-gold);
     margin: 0;
     flex: 1;
 }
@@ -375,7 +383,8 @@ body {
 
 /* Confidence Tips */
 .confidence-tips-section {
-    background: white;
+    background: var(--charisma-navy);
+    border: 1px solid rgba(212, 175, 55, 0.2);
     border-radius: var(--border-radius-lg);
     padding: 3rem;
     box-shadow: var(--shadow-md);
@@ -390,7 +399,7 @@ body {
     left: 0;
     right: 0;
     height: 6px;
-    background: var(--gradient-confidence);
+    background: var(--gradient-oracle);
 }
 
 .tip-card {
@@ -404,7 +413,7 @@ body {
 
 .tip-card h5 {
     font-weight: 600;
-    color: var(--charisma-black);
+    color: var(--charisma-gold);
     margin-bottom: 1rem;
 }
 
