@@ -1,8 +1,8 @@
-# SmartFit Planner - Charisma & Confidence Fashion System
+# Outfit Oracle - Divine Style & Confidence Fashion System
 
 ## Overview
 
-SmartFit Planner is a Flask-based web application designed to help users build confidence and charisma through strategic outfit planning. The application combines color psychology, style assessment, and confidence-building algorithms to generate personalized wardrobe recommendations that maximize the user's presence and charisma.
+Outfit Oracle is a Flask-based web application designed to help users build confidence and charisma through strategic outfit planning. The application combines color psychology, style assessment, and confidence-building algorithms to generate personalized wardrobe recommendations that maximize the user's presence and charisma.
 
 ## User Preferences
 
