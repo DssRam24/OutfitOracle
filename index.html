@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OutfitOracle — Personal Wardrobe AI</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        luxury: {
+                            bg: '#121212',
+                            card: '#1A1A1A',
+                            border: '#2A2A2A',
+                            accent: '#FF7F66', // Premium Salmon/Coral Accent
+                            muted: '#A0A0A0'
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['Cormorant Garamond', 'serif'],
+                        sans: ['DM Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #121212;
+            color: #E5E5E5;
+            font-family: 'DM Sans', sans-serif;
+            overflow-x: hidden;
+        }
+        .glass-card {
+            background: rgba(26, 26, 26, 0.65);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .fabric-texture {
+            background-image: linear-gradient(45deg, rgba(255,255,255,0.03) 25%, transparent 25%), 
+                              linear-gradient(-45deg, rgba(255,255,255,0.03) 25%, transparent 25%), 
+                              linear-gradient(45deg, transparent 75%, rgba(255,255,255,0.03) 75%), 
+                              linear-gradient(-45deg, transparent 75%, rgba(255,255,255,0.03) 75%);
+            background-size: 4px 4px;
+        }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row">
+
+    <!-- Toast Notification Context -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-3 pointer-events-none"></div>
+
+    <!-- AUTH BAR / SIDEBAR (Responsive Desktop/Mobile Layout) -->
+    <aside class="w-full md:w-64 glass-card border-b md:border-b-0 md:border-r border-luxury-border flex md:flex-col justify-between p-4 md:p-6 fixed top-0 md:left-0 z-40 md:h-screen bg-luxury-bg/90 md:bg-transparent">
+        <div class="flex md:flex-col items-center md:items-start justify-between w-full md:h-full">
+            <!-- Branding -->
+            <div class="flex items-center gap-3">
+                <div class="h-9 w-9 bg-luxury-accent rounded-full flex items-center justify-center text-luxury-bg font-bold tracking-wider">Ω</div>
+                <div>
+                    <h1 class="font-serif text-xl font-semibold tracking-wide text-white">OutfitOracle</h1>
+                    <p class="text-[10px] uppercase tracking-widest text-luxury-accent font-medium">Digital Wardrobe</p>
+                </div>
+            </div>
+
+            <!-- Desktop Nav System -->
+            <nav class="hidden md:flex flex-col gap-2 w-full mt-10 flex-grow">
+                <button onclick="switchTab('today')" id="nav-today" class="nav-btn w-full flex items-center gap-4 px-4 py-3 rounded-xl transition font-medium text-luxury-accent bg-white/5">
+                    <i class="fa-solid fa-wand-magic-sparkles text-lg"></i> Today's Look
+                </button>
+                <button onclick="switchTab('wardrobe')" id="nav-wardrobe" class="nav-btn w-full flex items-center gap-4 px-4 py-3 rounded-xl transition font-medium text-luxury-muted hover:text-white hover:bg-white/5">
+                    <i class="fa-solid fa-box-archive text-lg"></i> My Wardrobe
+                </button>
+                <button onclick="switchTab('add-item')" id="nav-add-item" class="nav-btn w-full flex items-center gap-4 px-4 py-3 rounded-xl transition font-medium text-luxury-muted hover:text-white hover:bg-white/5">
+                    <i class="fa-solid fa-circle-plus text-lg"></i> Add Clothes
+                </button>
+                <button onclick="switchTab('insights')" id="nav-insights" class="nav-btn w-full flex items-center gap-4 px-4 py-3 rounded-xl transition font-medium text-luxury-muted hover:text-white hover:bg-white/5">
+                    <i class="fa-solid fa-chart-pie text-lg"></i> Style Profile
+                </button>
+            </nav>
+
+            <!-- User Auth Management Widget -->
+            <div id="auth-widget" class="w-full pt-4 md:border-t border-luxury-border flex items-center gap-3 justify-end md:justify-start">
+                <!-- Logged Out View -->
+                <button id="btn-login" class="flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-white text-luxury-bg hover:bg-neutral-200 font-medium text-sm transition shadow-lg w-full md:w-auto">
+                    <i class="fa-brands fa-google"></i> <span>Sign In</span>
+                </button>
+                <!-- Logged In Profile View (Hidden Initial State) -->
+                <div id="user-profile" class="hidden flex items-center justify-between w-full">
+                    <div class="flex items-center gap-3">
+                        <img id="user-avatar" src="" alt="Profile Picture" class="w-9 h-9 rounded-full border border-luxury-accent/30 object-cover">
+                        <div class="hidden md:block max-w-[120px]">
+                            <p id="user-name" class="text-xs font-medium text-white truncate">Guest User</p>
+                            <p class="text-[10px] text-luxury-muted truncate">Active Oracle</p>
+                        </div>
+                    </div>
+                    <button id="btn-logout" title="Sign Out" class="text-luxury-muted hover:text-luxury-accent p-2 transition">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MOBILE SYSTEM BAR NAVIGATION (Sticky Base) -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 glass-card bg-luxury-bg/95 border-t border-luxury-border flex items-center justify-around py-3 px-2 z-40">
+        <button onclick="switchTab('today')" id="mobile-nav-today" class="mobile-nav-btn flex flex-col items-center gap-1 text-luxury-accent">
+            <i class="fa-solid fa-wand-magic-sparkles text-lg"></i><span class="text-[10px]">Today</span>
+        </button>
+        <button onclick="switchTab('wardrobe')" id="mobile-nav-wardrobe" class="mobile-nav-btn flex flex-col items-center gap-1 text-luxury-muted">
+            <i class="fa-solid fa-box-archive text-lg"></i><span class="text-[10px]">Wardrobe</span>
+        </button>
+        <button onclick="switchTab('add-item')" id="mobile-nav-add-item" class="mobile-nav-btn flex flex-col items-center gap-1 text-luxury-muted">
+            <i class="fa-solid fa-circle-plus text-lg"></i><span class="text-[10px]">Add</span>
+        </button>
+        <button onclick="switchTab('insights')" id="mobile-nav-insights" class="mobile-nav-btn flex flex-col items-center gap-1 text-luxury-muted">
+            <i class="fa-solid fa-chart-pie text-lg"></i><span class="text-[10px]">Insights</span>
+        </button>
+    </nav>
+
+    <!-- MAIN CORE INTERFACE PANEL CONTAINER -->
+    <main class="flex-grow md:pl-64 pt-20 md:pt-0 pb-24 md:pb-6 min-h-screen w-full flex flex-col">
+        <div class="p-4 md:p-8 max-w-6xl w-full mx-auto flex-grow flex flex-col">
+            
+            <!-- AUTH GATE COVER SCREEN (Blocks experience until user authenticates) -->
+            <div id="auth-gate-screen" class="flex-grow flex flex-col items-center justify-center text-center py-12 px-4">
+                <div class="h-20 w-20 rounded-3xl bg-gradient-to-tr from-luxury-accent to-red-400 p-0.5 shadow-xl shadow-luxury-accent/10 mb-6">
+                    <div class="w-full h-full bg-luxury-bg rounded-[22px] flex items-center justify-center text-3xl text-luxury-accent font-serif font-bold">Ω</div>
+                </div>
+                <h2 class="font-serif text-3xl font-medium tracking-wide text-white mb-2">Curate Your Personal Aesthetic</h2>
+                <p class="text-luxury-muted max-w-md text-sm mb-8 leading-relaxed">Connect your Google account securely to map your structural wardrobe assets, eliminate ambient fashion decision anxiety, and unlock tailored algorithmic weather/occasion pairings.</p>
+                <button id="btn-gate-login" class="flex items-center justify-center gap-3 px-6 py-3 rounded-xl bg-white text-luxury-bg hover:bg-neutral-200 font-semibold transition shadow-xl shadow-white/5 text-sm tracking-wide">
+                    <i class="fa-brands fa-google text-lg"></i> Secure Sign In with Google
+                </button>
+            </div>
+
+            <!-- CORE APP WORKSPACE MODULES (Hidden until state initialization confirms authentication) -->
+            <div id="app-workspace" class="hidden flex-grow flex flex-col">
+                
+                <!-- TAB MODULE 1: TODAY'S LOOK RECOMMENDATIONS -->
+                <section id="tab-today" class="tab-content flex flex-col gap-6">
+                    <!-- Context Filter Control Panel Header -->
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-luxury-border pb-6">
+                        <div>
+                            <h2 class="font-serif text-3xl font-normal text-white">Daily Oracle Strategy</h2>
+                            <p class="text-xs text-luxury-muted mt-1">Algorithmic combinations calibrated to current microclimatic inputs.</p>
+                        </div>
+                        <!-- Dynamic State Parameters Interactive Filters -->
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-3 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-medium flex items-center gap-2">
+                                <i class="fa-solid fa-cloud-sun-rain"></i> 29°C · Passing Clouds
+                            </span>
+                            <button onclick="cycleOccasion()" class="px-3 py-1.5 rounded-full bg-white/5 border border-luxury-border text-white text-xs font-medium hover:border-luxury-accent/50 transition flex items-center gap-2">
+                                <i class="fa-solid fa-business-time text-luxury-accent"></i> Occasion: <span id="current-occasion-label" class="text-luxury-accent font-semibold">College</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Layout: Selected Blueprint Render Target Grid -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-2">
+                        <!-- Blueprint 1: Primary Selection -->
+                        <div class="glass-card rounded-2xl p-6 border-l-2 border-l-luxury-accent relative overflow-hidden flex flex-col justify-between group">
+                            <div class="absolute top-0 right-0 px-3 py-1 bg-luxury-accent text-luxury-bg text-[10px] font-bold uppercase tracking-widest rounded-bl-xl">Top Recommendation</div>
+                            <div>
+                                <h3 class="font-serif text-2xl text-white italic">The Elevated Classic</h3>
+                                <p class="text-xs text-luxury-muted mt-1 mb-6">Balanced structural impact tailored for presentation-ready focus.</p>
+                                
+                                <!-- Core Garment Stack Map Structure -->
+                                <div class="space-y-4">
+                                    <div class="flex items-center gap-4 bg-white/5 p-3 rounded-xl border border-white/5">
+                                        <div class="w-12 h-12 rounded-lg bg-neutral-800 border border-neutral-700 flex items-center justify-center text-luxury-accent text-xl fabric-texture"><i class="fa-solid fa-shirt"></i></div>
+                                        <div>
+                                            <p class="text-xs text-luxury-muted uppercase tracking-wider font-semibold">Top Piece</p>
+                                            <p class="text-sm font-medium text-white">Oversized Premium Black Linen</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-4 bg-white/5 p-3 rounded-xl border border-white/5">
+                                        <div class="w-12 h-12 rounded-lg bg-neutral-800 border border-neutral-700 flex items-center justify-center text-luxury-accent text-xl fabric-texture"><i class="fa-solid fa-socks"></i></div>
+                                        <div>
+                                            <p class="text-xs text-luxury-muted uppercase tracking-wider font-semibold">Bottom Piece</p>
+                                            <p class="text-sm font-medium text-white">Tailored Slim Charcoal Trousers</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Aesthetic Multi-Metric Score Architecture -->
+                                <div class="mt-6 space-y-2">
+                                    <div class="flex justify-between text-xs"><span class="text-luxury-muted">Charisma Factor</span><span class="text-luxury-accent font-semibold">94%</span></div>
+                                    <div class="w-full bg-neutral-800 h-1 rounded-full overflow-hidden"><div class="bg-luxury-accent h-full rounded-full" style="width: 94%"></div></div>
+                                </div>
+                            </div>
+                            <button onclick="triggerOutfitSelection('Elevated Classic')" class="mt-6 w-full py-2.5 rounded-xl bg-white text-luxury-bg font-medium text-sm hover:bg-neutral-200 transition">Deploy Look Today</button>
+                        </div>
+
+                        <!-- Blueprint 2: High Charisma/Bold Option -->
+                        <div class="glass-card rounded-2xl p-6 relative overflow-hidden flex flex-col justify-between group">
+                            <div>
+                                <h3 class="font-serif text-2xl text-white italic">The Contemporary Smart</h3>
+                                <p class="text-xs text-luxury-muted mt-1 mb-6">High contrast lines highlighting modern edge metrics.</p>
+                                <div class="space-y-4">
+                                    <div class="flex items-center gap-4 bg-white/5 p-3 rounded-xl border border-white/5">
+                                        <div class="w-12 h-12 rounded-lg bg-neutral-800 border border-neutral-700 flex items-center justify-center text-luxury-accent text-xl fabric-texture"><i class="fa-solid fa-shirt"></i></div>
+                                        <div>
+                                            <p class="text-xs text-luxury-muted uppercase tracking-wider font-semibold">Top Piece</p>
+                                            <p class="text-sm font-medium text-white">Off-White Cuban Collar Knit</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-4 bg-white/5 p-3 rounded-xl border border-white/5">
+                                        <div class="w-12 h-12 rounded-lg bg-neutral-800 border border-neutral-700 flex items-center justify-center text-luxury-accent text-xl fabric-texture"><i class="fa-solid fa-socks"></i></div>
+                                        <div>
+                                            <p class="text-xs text-luxury-muted uppercase tracking-wider font-semibold">Bottom Piece</p>
+                                            <p class="text-sm font-medium text-white">Relaxed Utility Pleated Cropped Chinos</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-6 space-y-2">
+                                    <div class="flex justify-between text-xs"><span class="text-luxury-muted">Charisma Factor</span><span class="text-luxury-accent font-semibold">88%</span></div>
+                                    <div class="w-full bg-neutral-800 h-1 rounded-full overflow-hidden"><div class="bg-luxury-accent h-full rounded-full" style="width: 88%"></div></div>
+                                </div>
+                            </div>
+                            <button onclick="triggerOutfitSelection('Contemporary Smart')" class="mt-6 w-full py-2.5 rounded-xl border border-luxury-border text-white font-medium text-sm hover:bg-white/5 transition">Deploy Look Today</button>
+                        </div>
+
+                        <!-- Blueprint 3: Minimalist / Clean Option -->
+                        <div class="glass-card rounded-2xl p-6 relative overflow-hidden flex flex-col justify-between group">
+                            <div>
+                                <h3 class="font-serif text-2xl text-white italic">The Absolute Minimalist</h3>
+                                <p class="text-xs text-luxury-muted mt-1 mb-6">Streamlined architectural execution engineered for low cognitive drag.</p>
+                                <div class="space-y-4">
+                                    <div class="flex items-center gap-4 bg-white/5 p-3 rounded-xl border border-white/5">
+                                        <div class="w-12 h-12 rounded-lg bg-neutral-800 border border-neutral-700 flex items-center justify-center text-luxury-accent text-xl fabric-texture"><i class="fa-solid fa-shirt"></i></div>
+                                        <div>
+                                            <p class="text-xs text-luxury-muted uppercase tracking-wider font-semibold">Top Piece</p>
+                                            <p class="text-sm font-medium text-white">Classic Heavyweight Crewneck Tee</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-4 bg-white/5 p-3 rounded-xl border border-white/5">
+                                        <div class="w-12 h-12 rounded-lg bg-neutral-800 border border-neutral-700 flex items-center justify-center text-luxury-accent text-xl fabric-texture"><i class="fa-solid fa-socks"></i></div>
+                                        <div>
+                                            <p class="text-xs text-luxury-muted uppercase tracking-wider font-semibold">Bottom Piece</p>
+                                            <p class="text-sm font-medium text-white">Japanese Selvedge Raw Denim</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-6 space-y-2">
+                                    <div class="flex justify-between text-xs"><span class="text-luxury-muted">Charisma Factor</span><span class="text-luxury-accent font-semibold">81%</span></div>
+                                    <div class="w-full bg-neutral-800 h-1 rounded-full overflow-hidden"><div class="bg-luxury-accent h-full rounded-full" style="width: 81%"></div></div>
+                                </div>
+                            </div>
+                            <button onclick="triggerOutfitSelection('Absolute Minimalist')" class="mt-6 w-full py-2.5 rounded-xl border border-luxury-border text-white font-medium text-sm hover:bg-white/5 transition">Deploy Look Today</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB MODULE 2: WARDROBE ASSET ENGINE METADATA VIEWS -->
+                <section id="tab-wardrobe" class="tab-content hidden flex flex-col gap-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-luxury-border pb-6">
+                        <div>
+                            <h2 class="font-serif text-3xl font-normal text-white">The Structural Vault</h2>
+                            <p class="text-xs text-luxury-muted mt-1">Catalogued individual items available for matching optimization cycles.</p>
+                        </div>
+                        <button onclick="switchTab('add-item')" class="px-4 py-2 rounded-xl bg-luxury-accent text-luxury-bg font-medium text-sm hover:opacity-90 transition flex items-center gap-2 self-start sm:self-auto shadow-lg shadow-luxury-accent/10">
+                            <i class="fa-solid fa-plus"></i> Index New Item
+                        </button>
+                    </div>
+
+                    <!-- Category Segment Filter Control Ribbon -->
+                    <div class="flex items-center gap-2 overflow-x-auto pb-2 hide-scrollbar">
+                        <button onclick="filterWardrobe('all')" id="filter-all" class="wardrobe-filter-btn px-4 py-1.5 rounded-xl text-xs font-medium bg-white text-luxury-bg whitespace-nowrap transition">All System Assets</button>
+                        <button onclick="filterWardrobe('top')" id="filter-top" class="wardrobe-filter-btn px-4 py-1.5 rounded-xl text-xs font-medium bg-white/5 text-luxury-muted hover:text-white whitespace-nowrap transition">Tops</button>
+                        <button onclick="filterWardrobe('bottom')" id="filter-bottom" class="wardrobe-filter-btn px-4 py-1.5 rounded-xl text-xs font-medium bg-white/5 text-luxury-muted hover:text-white whitespace-nowrap transition">Bottoms</button>
+                        <button onclick="filterWardrobe('outerwear')" id="filter-outerwear" class="wardrobe-filter-btn px-4 py-1.5 rounded-xl text-xs font-medium bg-white/5 text-luxury-muted hover:text-white whitespace-nowrap transition">Outerwear</button>
+                    </div>
+
+                    <!-- Async Render Target: Wardrobe Inventory Card Grid Architecture -->
+                    <div id="wardrobe-loading-state" class="text-center py-12 text-luxury-muted text-sm"><i class="fa-solid fa-circle-notch fa-spin text-xl text-luxury-accent mb-2 block"></i> Syncing Firestore collection vault state...</div>
+                    <div id="wardrobe-grid" class="hidden grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+                </section>
+
+                <!-- TAB MODULE 3: PERSISTENCE UPLOAD / DATA CAPTURE STEP FLOW -->
+                <section id="tab-add-item" class="tab-content hidden flex flex-col gap-6">
+                    <div class="border-b border-luxury-border pb-6">
+                        <h2 class="font-serif text-3xl font-normal text-white">Index New Wardrobe Asset</h2>
+                        <p class="text-xs text-luxury-muted mt-1">Upload raw images to simulate asset attribute cataloging pipelines.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                        <!-- Left Panel: Upload Interaction Space -->
+                        <div class="lg:col-span-5 flex flex-col gap-4">
+                            <label id="drop-zone" class="glass-card rounded-2xl border-2 border-dashed border-luxury-border hover:border-luxury-accent/50 transition p-8 flex flex-col items-center justify-center text-center cursor-pointer min-h-[320px] fabric-texture relative overflow-hidden group">
+                                <input type="file" id="file-input" accept="image/*" class="hidden">
+                                <div id="upload-prompt" class="space-y-3 pointer-events-none z-10">
+                                    <div class="h-12 w-12 rounded-full bg-white/5 flex items-center justify-center mx-auto text-luxury-accent text-lg border border-white/5 group-hover:scale-110 transition"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+                                    <div>
+                                        <p class="text-sm font-medium text-white">Capture or Select Image Asset</p>
+                                        <p class="text-xs text-luxury-muted mt-1">Supports PNG, JPEG, HEIC up to 10MB</p>
+                                    </div>
+                                </div>
+                                <img id="upload-preview" src="" alt="Asset Preview" class="hidden absolute inset-0 w-full h-full object-cover z-0">
+                                <div id="upload-progress-overlay" class="hidden absolute inset-0 bg-luxury-bg/80 flex flex-col items-center justify-center p-4 z-20">
+                                    <div class="w-12 h-12 rounded-full border-2 border-luxury-accent/20 border-t-luxury-accent animate-spin mb-3"></div>
+                                    <p class="text-xs font-medium text-white">Staging File Upload to Storage...</p>
+                                </div>
+                            </label>
+                        </div>
+
+                        <!-- Right Panel: Extracted Parameters Meta Form Configuration -->
+                        <div class="lg:col-span-7">
+                            <form id="add-item-form" onsubmit="handleItemSubmission(event)" class="glass-card rounded-2xl p-6 border border-luxury-border flex flex-col gap-5">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs uppercase tracking-wider text-luxury-muted font-semibold mb-2">Asset Label Descriptor</label>
+                                        <input type="text" id="form-name" required placeholder="e.g. Minimal Charcoal Button Up" class="w-full bg-white/5 border border-luxury-border rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-luxury-accent transition">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs uppercase tracking-wider text-luxury-muted font-semibold mb-2">Structural Category Classification</label>
+                                        <select id="form-category" required class="w-full bg-[#1F1F1F] border border-luxury-border rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-luxury-accent transition">
+                                            <option value="top">Top Segment Asset</option>
+                                            <option value="bottom">Bottom Segment Asset</option>
+                                            <option value="outerwear">Outerwear Layer</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs uppercase tracking-wider text-luxury-muted font-semibold mb-2">Primary Color Hex Value</label>
+                                        <div class="flex gap-2">
+                                            <input type="color" id="form-color" value="#1A1A1A" class="w-10 h-10 bg-transparent border border-luxury-border rounded-lg cursor-pointer">
+                                            <input type="text" id="form-color-hex" value="#1A1A1A" class="w-full bg-white/5 border border-luxury-border rounded-xl px-4 py-2 text-sm text-white focus:outline-none focus:border-luxury-accent transition">
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs uppercase tracking-wider text-luxury-muted font-semibold mb-2">Target Occasion Intent Profile</label>
+                                        <select id="form-occasion" required class="w-full bg-[#1F1F1F] border border-luxury-border rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-luxury-accent transition">
+                                            <option value="College">College / Everyday</option>
+                                            <option value="Office">Office / Formal</option>
+                                            <option value="Social">Social / Evening</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="pt-2 border-t border-luxury-border flex justify-end gap-3 mt-2">
+                                    <button type="button" onclick="resetUploadForm()" class="px-5 py-2.5 rounded-xl border border-luxury-border text-sm font-medium text-luxury-muted hover:text-white transition">Clear Form</button>
+                                    <button type="submit" id="btn-save-item" class="px-5 py-2.5 rounded-xl bg-white text-luxury-bg hover:bg-neutral-200 text-sm font-semibold transition flex items-center gap-2">
+                                        <i class="fa-solid fa-cloud-arrow-up"></i> Index to Database
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB MODULE 4: ANALYTICS & STYLE PROFILE INSIGHTS -->
+                <section id="tab-insights" class="tab-content hidden flex flex-col gap-6">
+                    <div class="border-b border-luxury-border pb-6">
+                        <h2 class="font-serif text-3xl font-normal text-white">Strategic Style Analysis</h2>
+                        <p class="text-xs text-luxury-muted mt-1">Algorithmic metrics detailing wardrobe composition density.</p>
+                    </div>
+
+                    <!-- Numerical Key Metric Row -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="glass-card rounded-2xl p-5 border border-luxury-border">
+                            <p class="text-xs font-semibold text-luxury-muted uppercase tracking-wider">Total Indexed Items</p>
+                            <p id="stat-total-items" class="font-serif text-3xl font-semibold text-white mt-1">0</p>
+                        </div>
+                        <div class="glass-card rounded-2xl p-5 border border-luxury-border">
+                            <p class="text-xs font-semibold text-luxury-muted uppercase tracking-wider">Tops Density</p>
+                            <p id="stat-tops" class="font-serif text-3xl font-semibold text-white mt-1">0</p>
+                        </div>
+                        <div class="glass-card rounded-2xl p-5 border border-luxury-border">
+                            <p class="text-xs font-semibold text-luxury-muted uppercase tracking-wider">Bottoms Density</p>
+                            <p id="stat-bottoms" class="font-serif text-3xl font-semibold text-white mt-1">0</p>
+                        </div>
+                        <div class="glass-card rounded-2xl p-5 border border-luxury-border">
+                            <p class="text-xs font-semibold text-luxury-muted uppercase tracking-wider">Outerwear Density</p>
+                            <p id="stat-outerwear" class="font-serif text-3xl font-semibold text-white mt-1">0</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="glass-card rounded-2xl p-6 border border-luxury-border flex flex-col justify-between">
+                            <div>
+                                <h3 class="font-serif text-xl text-white mb-2">Wardrobe Composition Diagnostics</h3>
+                                <p class="text-xs text-luxury-muted mb-4">Balance ratio validation mapping between top and bottom coordinates.</p>
+                                <div class="space-y-4">
+                                    <div>
+                                        <div class="flex justify-between text-xs mb-1"><span>Tops / Bottoms Balance Ratio</span><span id="diagnostic-ratio-text" class="text-luxury-accent font-medium">Optimal</span></div>
+                                        <div class="w-full bg-neutral-800 h-2 rounded-full overflow-hidden"><div id="diagnostic-ratio-bar" class="bg-luxury-accent h-full" style="width: 100%"></div></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="text-xs italic text-luxury-muted mt-6 border-t border-luxury-border/40 pt-4">Your current balance keeps coordination patterns flexible across styles.</p>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- FIREBASE ARCHITECTURE PLATFORM MODULES IMPORTS -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
+        import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
+        import { getFirestore, collection, addDoc, query, where, onSnapshot, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
+        import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-storage.js";
+
+        // Integrated Configuration Mapping
+        const firebaseConfig = {
+            apiKey: "AIzaSyCQVMpEunzp2oIlRmUeXDZbUFEn8Rdpi_0",
+            authDomain: "outfit-oracle-1a646.firebaseapp.com",
+            projectId: "outfit-oracle-1a646",
+            storageBucket: "outfit-oracle-1a646.firebasestorage.app",
+            messagingSenderId: "124615383412",
+            appId: "1:124615383412:web:3b033c6fbf46300561f421",
+            measurementId: "G-DTN9SD25GN"
+        };
+
+        // Initialize Native Instances
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const storage = getStorage(app);
+        const provider = new GoogleAuthProvider();
+
+        // Application Reactive State Matrix
+        let currentUser = null;
+        let wardrobeCachedItems = [];
+        let activeOccasionFilter = 'College';
+        let activelyStagedUploadUrl = "";
+
+        // UI Element Selectors
+        const authGateScreen = document.getElementById('auth-gate-screen');
+        const appWorkspace = document.getElementById('app-workspace');
+        const btnLogin = document.getElementById('btn-login');
+        const btnGateLogin = document.getElementById('btn-gate-login');
+        const btnLogout = document.getElementById('btn-logout');
+        const userProfile = document.getElementById('user-profile');
+        const userAvatar = document.getElementById('user-avatar');
+        const userName = document.getElementById('user-name');
+        const wardrobeGrid = document.getElementById('wardrobe-grid');
+        const wardrobeLoadingState = document.getElementById('wardrobe-loading-state');
+
+        // Global Occasion Cycle Set Matrix
+        const occasionsList = ['College', 'Office', 'Social'];
+
+        // --- AUTHENTICATION STATE TRACKING ACTIONS ---
+        const handleLoginIntent = async () => {
+            try {
+                await signInWithPopup(auth, provider);
+                createToastNotification("Authentication session initialized successfully.", "success");
+            } catch (error) {
+                console.error("Auth Engine failure sequence:", error);
+                createToastNotification("Authentication handshake rejected.", "error");
+            }
+        };
+
+        const handleLogoutIntent = async () => {
+            try {
+                await signOut(auth);
+                createToastNotification("Session terminated safely.", "info");
+            } catch (error) {
+                createToastNotification("Sign-out routing processing error.", "error");
+            }
+        };
+
+        btnLogin.addEventListener('click', handleLoginIntent);
+        btnGateLogin.addEventListener('click', handleLoginIntent);
+        btnLogout.addEventListener('click', handleLogoutIntent);
+
+        // Active State Listener Engine subscription
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                currentUser = user;
+                userName.textContent = user.displayName || "Active Oracle";
+                userAvatar.src = user.photoURL || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80";
+                
+                // Toggle Container Block Displays
+                authGateScreen.classList.add('hidden');
+                btnLogin.classList.add('hidden');
+                userProfile.classList.remove('hidden');
+                appWorkspace.classList.remove('hidden');
+                
+                // Initialize Dynamic Firestore Listeners Syncing Operations
+                initializeWardrobeRealtimeSync(user.uid);
+            } else {
+                currentUser = null;
+                authGateScreen.classList.remove('hidden');
+                btnLogin.classList.remove('hidden');
+                userProfile.classList.add('hidden');
+                appWorkspace.classList.add('hidden');
+                wardrobeCachedItems = [];
+            }
+        });
+
+        // --- FIRESTORE PERSISTENCE SYNCHRONIZATION REALTIME FLOWS ---
+        let unsubscribeWardrobeListener = null;
+
+        function initializeWardrobeRealtimeSync(uid) {
+            if (unsubscribeWardrobeListener) unsubscribeWardrobeListener();
+            
+            wardrobeLoadingState.classList.remove('hidden');
+            wardrobeGrid.classList.add('hidden');
+
+            const constraintsQuery = query(
+                collection(db, "wardrobe"),
+                where("userId", "==", uid)
+            );
+
+            unsubscribeWardrobeListener = onSnapshot(constraintsQuery, (snapshot) => {
+                wardrobeCachedItems = [];
+                snapshot.forEach((docSnap) => {
+                    wardrobeCachedItems.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                
+                renderWardrobeAssetsToInterface('all');
+                evaluateInsightsMetrics();
+                
+                wardrobeLoadingState.classList.add('hidden');
+                wardrobeGrid.classList.remove('hidden');
+            }, (error) => {
+                console.error("Firestore sync fault:", error);
+                createToastNotification("Error mirroring cloud infrastructure data arrays.", "error");
+            });
+        }
+
+        // --- STORAGE ARTEFACT INTERACTION FLOWS ---
+        const fileInput = document.getElementById('file-input');
+        const uploadPreview = document.getElementById('upload-preview');
+        const uploadPrompt = document.getElementById('upload-prompt');
+        const uploadProgressOverlay = document.getElementById('upload-progress-overlay');
+        const formColorInput = document.getElementById('form-color');
+        const formColorHexInput = document.getElementById('form-color-hex');
+
+        // Form Hex Sync Event bindings
+        formColorInput.addEventListener('input', (e) => formColorHexInput.value = e.target.value.toUpperCase());
+        formColorHexInput.addEventListener('change', (e) => {
+            if(/^#[0-9A-F]{6}$/i.test(e.target.value)) formColorInput.value = e.target.value;
+        });
+
+        fileInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file || !currentUser) return;
+
+            // Direct rendering local asset preview representation data
+            const localReader = new FileReader();
+            localReader.onload = (event) => {
+                uploadPreview.src = event.target.result;
+                uploadPreview.classList.remove('hidden');
+                uploadPrompt.classList.add('opacity-10');
+            };
+            localReader.readAsDataURL(file);
+
+            // Execute Upload Block Routing Operation pipeline
+            uploadProgressOverlay.classList.remove('hidden');
+            const targetStorageReference = ref(storage, `users/${currentUser.uid}/wardrobe_${Date.now()}_${file.name}`);
+            
+            try {
+                const snapshotResult = await uploadBytes(targetStorageReference, file);
+                activelyStagedUploadUrl = await getDownloadURL(snapshotResult.ref);
+                createToastNotification("Image asset indexed to Firebase Storage successfully.", "success");
+            } catch (error) {
+                console.error("Storage Fault Sequence:", error);
+                createToastNotification("Storage transfer upload failure.", "error");
+            } finally {
+                uploadProgressOverlay.classList.add('hidden');
+            }
+        });
+
+        // --- SUBMISSION ENTRY PROCESSING FUNCTIONS ---
+        window.handleItemSubmission = async function(event) {
+            event.preventDefault();
+            if (!currentUser) return;
+
+            const nameVal = document.getElementById('form-name').value.trim();
+            const categoryVal = document.getElementById('form-category').value;
+            const colorVal = formColorHexInput.value;
+            const occasionVal = document.getElementById('form-occasion').value;
+
+            const structuredDocumentPayload = {
+                userId: currentUser.uid,
+                name: nameVal,
+                category: categoryVal,
+                colorHex: colorVal,
+                occasionTarget: occasionVal,
+                imageUrl: activelyStagedUploadUrl || "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w=400&auto=format&fit=crop&q=80",
+                timestampOffset: Date.now()
+            };
+
+            try {
+                await addDoc(collection(db, "wardrobe"), structuredDocumentPayload);
+                createToastNotification(`${nameVal} written to Firestore storage arrays successfully.`, "success");
+                resetUploadForm();
+                switchTab('wardrobe');
+            } catch (error) {
+                console.error("Firestore persistence validation drop error:", error);
+                createToastNotification("Error parsing database write.", "error");
+            }
+        };
+
+        window.deleteAssetItem = async function(documentId, event) {
+            event.stopPropagation();
+            if (!confirm("Confirm immediate structural removal of this asset from database collections?")) return;
+            try {
+                await deleteDoc(doc(db, "wardrobe", documentId));
+                createToastNotification("Asset record purged from index systems.", "info");
+            } catch (error) {
+                createToastNotification("Failure resolving document destruction request.", "error");
+            }
+        };
+
+        window.resetUploadForm = function() {
+            document.getElementById('add-item-form').reset();
+            formColorInput.value = "#1A1A1A";
+            formColorHexInput.value = "#1A1A1A";
+            uploadPreview.src = "";
+            uploadPreview.classList.add('hidden');
+            uploadPrompt.classList.remove('opacity-10');
+            activelyStagedUploadUrl = "";
+            fileInput.value = "";
+        };
+
+        // --- DOM RENDER INVENTORY SYSTEM PATTERNS ---
+        window.renderWardrobeAssetsToInterface = function(filterCriteria = 'all') {
+            wardrobeGrid.innerHTML = "";
+            
+            const targetedAssets = filterCriteria === 'all' 
+                ? wardrobeCachedItems 
+                : wardrobeCachedItems.filter(item => item.category === filterCriteria);
+
+            if (targetedAssets.length === 0) {
+                wardrobeGrid.innerHTML = `
+                    <div class="col-span-full py-12 text-center text-luxury-muted text-sm">
+                        No structural items registered matching standard filter tags.
+                    </div>`;
+                return;
+            }
+
+            targetedAssets.forEach((asset) => {
+                const elementCardContainer = document.createElement('div');
+                elementCardContainer.className = "glass-card rounded-xl overflow-hidden group border border-luxury-border flex flex-col justify-between relative";
+                elementCardContainer.innerHTML = `
+                    <div class="relative aspect-[4/5] bg-neutral-900 overflow-hidden">
+                        <img src="${asset.imageUrl}" alt="Garment representation" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <div class="absolute top-2 right-2 flex gap-1">
+                            <button onclick="deleteAssetItem('${asset.id}', event)" class="h-7 w-7 rounded-lg bg-black/60 text-neutral-400 hover:text-luxury-accent flex items-center justify-center transition backdrop-blur-md" title="Purge Record">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </div>
+                        <div class="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-black/60 backdrop-blur-md border border-white/5 flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full border border-white/20" style="background-color: ${asset.colorHex}"></span>
+                            <span class="text-[10px] text-white uppercase tracking-wider font-mono">${asset.colorHex}</span>
+                        </div>
+                    </div>
+                    <div class="p-3 bg-luxury-card/40 flex-grow flex flex-col justify-between">
+                        <h4 class="text-xs font-medium text-white truncate">${asset.name}</h4>
+                        <div class="flex items-center justify-between gap-2 mt-2">
+                            <span class="text-[9px] uppercase font-semibold tracking-widest text-luxury-accent bg-luxury-accent/10 px-1.5 py-0.5 rounded">${asset.category}</span>
+                            <span class="text-[10px] text-luxury-muted flex items-center gap-1"><i class="fa-solid fa-tag text-[8px]"></i> ${asset.occasionTarget || 'General'}</span>
+                        </div>
+                    </div>
+                `;
+                wardrobeGrid.appendChild(elementCardContainer);
+            });
+        };
+
+        window.filterWardrobe = function(targetCategory) {
+            document.querySelectorAll('.wardrobe-filter-btn').forEach(btn => {
+                btn.classList.remove('bg-white', 'text-luxury-bg');
+                btn.classList.add('bg-white/5', 'text-luxury-muted');
+            });
+            const targetActiveBtn = document.getElementById(`filter-${targetCategory}`);
+            if(targetActiveBtn) {
+                targetActiveBtn.classList.remove('bg-white/5', 'text-luxury-muted');
+                targetActiveBtn.classList.add('bg-white', 'text-luxury-bg');
+            }
+            renderWardrobeAssetsToInterface(targetCategory);
+        };
+
+        // --- INSIGHT DIAGNOSTICS ANALYTICS RENDERING ---
+        function evaluateInsightsMetrics() {
+            const countAll = wardrobeCachedItems.length;
+            const countTops = wardrobeCachedItems.filter(i => i.category === 'top').length;
+            const countBottoms = wardrobeCachedItems.filter(i => i.category === 'bottom').length;
+            const countOuterwear = wardrobeCachedItems.filter(i => i.category === 'outerwear').length;
+
+            document.getElementById('stat-total-items').textContent = countAll;
+            document.getElementById('stat-tops').textContent = countTops;
+            document.getElementById('stat-bottoms').textContent = countBottoms;
+            document.getElementById('stat-outerwear').textContent = countOuterwear;
+
+            // Ratio Balance Logic Processing
+            const targetBar = document.getElementById('diagnostic-ratio-bar');
+            const targetText = document.getElementById('diagnostic-ratio-text');
+            
+            if(countTops === 0 && countBottoms === 0) {
+                targetBar.style.width = "0%";
+                targetText.textContent = "Data Matrix Empty";
+            } else {
+                const structuralRatioPercentage = Math.min((countTops / (countBottoms || 1)) * 50, 100);
+                targetBar.style.width = `${structuralRatioPercentage}%`;
+                
+                if (structuralRatioPercentage > 40 && structuralRatioPercentage < 70) {
+                    targetText.textContent = "Optimal System Balance";
+                    targetText.className = "text-emerald-400 font-medium text-xs";
+                } else {
+                    targetText.textContent = "Asymmetric Density Distribution";
+                    targetText.className = "text-amber-400 font-medium text-xs";
+                }
+            }
+        }
+
+        // --- CLIENT ENVIRONMENT UTILITIES INTERFACES ---
+        window.switchTab = function(targetTabId) {
+            document.querySelectorAll('.tab-content').forEach(element => element.classList.add('hidden'));
+            document.getElementById(`tab-${targetTabId}`).classList.remove('hidden');
+
+            // Side menu button UI active highlight processing
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-luxury-accent', 'bg-white/5');
+                btn.classList.add('text-luxury-muted', 'hover:text-white', 'hover:bg-white/5');
+            });
+            const selectedDesktopNav = document.getElementById(`nav-${targetTabId}`);
+            if(selectedDesktopNav) {
+                selectedDesktopNav.classList.remove('text-luxury-muted', 'hover:text-white', 'hover:bg-white/5');
+                selectedDesktopNav.classList.add('text-luxury-accent', 'bg-white/5');
+            }
+
+            // Mobile menu button UI highlight processing
+            document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+                btn.classList.remove('text-luxury-accent');
+                btn.classList.add('text-luxury-muted');
+            });
+            const selectedMobileNav = document.getElementById(`mobile-nav-${targetTabId}`);
+            if(selectedMobileNav) {
+                selectedMobileNav.classList.remove('text-luxury-muted');
+                selectedMobileNav.classList.add('text-luxury-accent');
+            }
+        };
+
+        window.cycleOccasion = function() {
+            let activeIndex = occasionsList.indexOf(activeOccasionFilter);
+            activeIndex = (activeIndex + 1) % occasionsList.length;
+            activeOccasionFilter = occasionsList[activeIndex];
+            document.getElementById('current-occasion-label').textContent = activeOccasionFilter;
+            createToastNotification(`Recommendation generation profile shifted to context: ${activeOccasionFilter}`, "info");
+        };
+
+        window.triggerOutfitSelection = function(blueprintVariantLabel) {
+            createToastNotification(`Look configuration deployed: [${blueprintVariantLabel}]. Vault parameters updated.`, "success");
+        };
+
+        window.createToastNotification = function(messageString, notificationType = 'info') {
+            const containerElement = document.getElementById('toast-container');
+            const alertBox = document.createElement('div');
+            alertBox.className = "pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-2xl transition duration-300 transform translate-y-2 opacity-0 glass-card max-w-sm text-xs text-white border";
+            
+            let strokeColor = "border-luxury-accent";
+            let visualIcon = `<i class="fa-solid fa-circle-info text-luxury-accent text-sm"></i>`;
+            
+            if(notificationType === 'success') {
+                strokeColor = "border-emerald-500/40";
+                visualIcon = `<i class="fa-solid fa-circle-check text-emerald-400 text-sm"></i>`;
+            } else if (notificationType === 'error') {
+                strokeColor = "border-rose-500/40";
+                visualIcon = `<i class="fa-solid fa-circle-exclamation text-rose-400 text-sm"></i>`;
+            }
+            
+            alertBox.classList.add(strokeColor);
+            alertBox.innerHTML = `${visualIcon}<span>${messageString}</span>`;
+            containerElement.appendChild(alertBox);
+
+            setTimeout(() => {
+                alertBox.classList.remove('translate-y-2', 'opacity-0');
+            }, 50);
+
+            setTimeout(() => {
+                alertBox.classList.add('opacity-0', 'translate-y-[-4px]');
+                setTimeout(() => alertBox.remove(), 300);
+            }, 4000);
+        };
+    </script>
+</body>
+</html>
